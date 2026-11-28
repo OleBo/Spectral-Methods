@@ -5,9 +5,13 @@ on:
     branches:
       - main
     paths:
-      - 'code/**'          # Trigger only when files in code/ change
-      - '.github/workflows/**' # Allow workflow updates to trigger too
-  workflow_dispatch:          # Allow manual triggering
+      - 'code/**'
+      - 'samples/**'
+      - 'images/**'
+      - 'index.html'
+      - 'style.css'
+      - '.github/workflows/**'
+  workflow_dispatch:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:

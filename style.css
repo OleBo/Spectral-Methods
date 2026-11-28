@@ -1,1 +1,46 @@
+header .subtitle {
+    font-size: 1.15rem;
+    opacity: 0.9;
+    margin-top: 0.25rem;
+}
 
+.hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.75rem;
+    align-items: flex-start;
+}
+
+.cover-col {
+    flex: 0 0 240px;
+}
+
+.cover-img {
+    width: 100%;
+    max-width: 240px;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+    border: 1px solid var(--border);
+}
+
+.info-col {
+    flex: 1 1 320px;
+}
+
+.info-col p:first-child {
+    margin-top: 0;
+}
+
+.publisher-box {
+    width: 100%;
+    float: none;
+    margin: 1rem 0 0 0;
+    padding: 0.85rem 1rem;
+}
+
+@media (max-width: 640px) {
+    .cover-col {
+        flex: 1 1 100%;
+        text-align: center;
+    }
+}

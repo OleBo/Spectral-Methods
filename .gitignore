@@ -1,41 +1,59 @@
-# Compiled Lua sources
-luac.out
+# macOS & OS metadata
+.DS_Store
 
-# luarocks build files
-*.src.rock
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+jupyterlite/
+.jupyterlite.doit.db
+
+# Prevent accidental commit of full manuscript sources or full book PDF
+book.pdf
+book.*.pdf
+*.tex
+*.bib
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.idx
+*.ilg
+*.ind
+*.ist
+*.lof
+*.log
+*.lot
+*.run.xml
+*.toc
+
+# Archives & compiled artifacts
 *.zip
 *.tar.gz
-
-# Object files
+luac.out
+*.src.rock
 *.o
 *.os
 *.ko
 *.obj
 *.elf
-
-# Precompiled Headers
 *.gch
 *.pch
-
-# Libraries
 *.lib
 *.a
 *.la
 *.lo
 *.def
 *.exp
-
-# Shared objects (inc. Windows DLLs)
 *.dll
 *.so
 *.so.*
 *.dylib
-
-# Executables
 *.exe
 *.out
 *.app
 *.i*86
 *.x86_64
 *.hex
-

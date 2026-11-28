@@ -3,53 +3,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spectral Methods in Complex Systems</title>
+    <meta name="description" content="Companion website, sample excerpts, and interactive JupyterLite notebooks for Spectral Methods in Complex Systems by Olaf Bochmann.">
+    <title>Spectral Methods in Complex Systems — Olaf Bochmann</title>
     <link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
-        <h1>Spectral Methods in Complex Systems: A Modern Approach to Spectral Analysis in Dynamical and Complex Systems</h1>
-        <p>by Olaf Bochmann</p>
+        <h1>Spectral Methods in Complex Systems</h1>
+        <p class="subtitle">From Mathematical Foundations and Resolvent Geometry to Dynamical Networks and High-Impact Applications</p>
+        <p><strong>Olaf Bochmann</strong> · 2026 Edition (xx + 491 pages)</p>
     </header>
 
-    <section id="cover">
-        <img src="images/cover.jpg" alt="Book Cover" style="max-width: 300px;">
-        <p><a href="https://amazon.com/dp/XXXXXXXXXX" target="_blank">Buy on Amazon</a></p>
-    </section>
+    <main>
+        <section id="overview" class="hero">
+            <div class="cover-col">
+                <a href="samples/cover.pdf" target="_blank" rel="noopener">
+                    <img src="images/cover.jpg" alt="Spectral Methods in Complex Systems Book Cover" class="cover-img">
+                </a>
+            </div>
+            <div class="info-col">
+                <p>
+                    A self-contained graduate textbook and research monograph bridging finite- and infinite-dimensional operator theory with modern complex systems. Uniting classical spectral decompositions <i>&sigma;</i>(&#8466;), non-normal resolvent geometry and <i>&varepsilon;</i>-pseudospectra <i>&sigma;<sub>&varepsilon;</sub></i>(&#8466;), and operator functional calculi <i>f</i>(&#8466;) with scalable numerical algorithms, the book culminates in frontier applications across sparse network inference, delay-coupled cortical neurodynamics, subcritical shear turbulence, ecological reactivity, systemic risk, spectral graph neural networks, and neuromorphic computing.
+                </p>
+                <aside class="publisher-box">
+                    <strong>Publication &amp; Availability</strong><br>
+                    Published by <em>Academic Publisher</em> (2026 Edition, ISBN <code>978-0-00000-000-0</code> — generic publisher placeholder; print and digital editions available through the publisher and academic booksellers).<br>
+                    <small>Note: The full text of the monograph is copyright-protected and is not hosted on this public site. Sample excerpts and interactive companion code are provided below.</small>
+                </aside>
+            </div>
+        </section>
 
-    <section id="samples">
-        <h2>Samples</h2>
-        <ul>
-            <li><a href="samples/cover.pdf" target="_blank">Cover</a></li>
-            <li><a href="samples/toc.pdf" target="_blank">Table of Contents</a></li>
-            <li><a href="samples/preface.pdf" target="_blank">Preface</a></li>
-        </ul>
-    </section>
+        <section id="samples">
+            <h2>Sample Excerpts (PDF)</h2>
+            <ul>
+                <li><a href="samples/cover.pdf" target="_blank" rel="noopener">Cover, Title Page &amp; Copyright</a> (3 pages)</li>
+                <li><a href="samples/preface.pdf" target="_blank" rel="noopener">Preface: Scope, Architecture &amp; Reading Pathways</a> (pp. v–vii)</li>
+                <li><a href="samples/toc.pdf" target="_blank" rel="noopener">Complete Table of Contents</a> (14 Chapters across 3 Parts, Appendix A &amp; Solutions, pp. ix–xvi)</li>
+                <li><a href="samples/chapter1_sample.pdf" target="_blank" rel="noopener">Sample Chapter 1: <em>Introduction: Complex Systems and the Spectral Viewpoint</em></a> (pp. 1–11)</li>
+            </ul>
+        </section>
 
-    <section id="resources">
-        <h2>Code & Jupyter Notebooks</h2>
-        <p>Download the code used in the book:</p>
-        <ul>
-            <li><a href="code/NumericalVerificationOfCompleteness.py" download>NumericalVerificationOfCompleteness.py</a> – Numerical Verification Of Completeness</li>
-            <li><a href="code/fixed_point_iteration_b.py" download>fixed_point_iteration_b.py</a> – Fixed point iteration: Aufgabe (b)</li>
-            <li><a href="code/fixed_point_iteration_c.py" download>fixed_point_iteration_c.py</a> – Fixed point iteration: Aufgabe (c)</li>
-            <li><a href="code/fixed_point_iteration_d.py" download>fixed_point_iteration_d.py</a> – Fixed point iteration: Aufgabe (d)</li>
-        </ul>
-        <p>Download the notebooks used in the book:</p>
-        <ul>
-            <li><a href="code/MetricSpaces.ipynb" download>MetricSpaces.ipynb</a> – Metric Spaces</li>
-            <li><a href="code/Linear Algebra and Matrix Analysis.ipynb" download>Linear Algebra and Matrix Analysis.ipynb</a> – Linear Algebra and Matrix Analysis</li>
-            <li><a href="code/ComplexAnalysis.ipynb" download>ComplexAnalysis.ipynb</a> – Complex Analysis</li>
-            <li><a href="code/RealAnalysis.ipynb" download>RealAnalysis.ipynb</a> – Real Analysis</li>
-            <li><a href="code/Functional Calculus.ipynb" download>Functional Calculus.ipynb</a> – Functional Calculus</li>
-            <li><a href="code/Norm Growth and Stability.ipynb" download>Norm Growth and Stability.ipynb</a> – Norm Growth and Stability</li>
-        </ul>
-        <p>Want to run notebooks in your browser? <a href="jupyterlite/">Launch Interactive Lab</a> (if you set up JupyterLite)</p>
-    </section>
+        <section id="architecture">
+            <h2>Book Structure at a Glance</h2>
+            <ul>
+                <li><strong>Chapter 1:</strong> Introduction: Complex Systems and the Spectral Viewpoint</li>
+                <li><strong>Part I — Mathematical Foundations (Chapters 2–6):</strong> Vector Spaces &amp; Operators · Matrix Decompositions &amp; Perturbation Theory · Complex Analysis &amp; Resolvents · Real Analysis, Measure &amp; <i>L<sup>p</sup></i> Spaces · Metric Spaces &amp; Topology</li>
+                <li><strong>Part II — Core and Computational Spectral Methods (Chapters 7–11):</strong> Functional Analysis &amp; Elliptic Operators · Banach/Hilbert Spectral Theory &amp; Semigroups · Holomorphic &amp; <i>H<sup>&infin;</sup></i> Functional Calculus · Numerical Spectral Algorithms · Non-Normal Operators &amp; Pseudospectra</li>
+                <li><strong>Part III — Complex Systems and High-Impact Applications (Chapters 12–14):</strong> Dynamical Systems, Koopman/Transfer Operators &amp; DMD · Networks &amp; Spectral Graph Theory · High-Impact Complex Systems Synthesis</li>
+                <li><strong>Back Matter:</strong> Appendix A (Spectral Toolkit) · Solutions to Selected Exercises · References · Subject &amp; Theorem Index</li>
+            </ul>
+        </section>
+
+        <section id="resources">
+            <h2>Companion Code &amp; Interactive Notebooks</h2>
+            <p>
+                Run all notebooks and scripts directly in your browser with zero setup:
+                <a class="button" href="jupyterlite/">Launch Interactive JupyterLite Lab</a>
+            </p>
+
+            <h3>Jupyter Notebooks</h3>
+            <ul>
+                <li><a href="code/Linear%20Algebra%20and%20Matrix%20Analysis.ipynb" download>Linear Algebra and Matrix Analysis.ipynb</a> – Matrix decompositions, conditioning &amp; spectral structure (Ch. 2–3) · <a href="jupyterlite/lab/index.html?path=Linear%20Algebra%20and%20Matrix%20Analysis.ipynb" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/ComplexAnalysis.ipynb" download>ComplexAnalysis.ipynb</a> – Holomorphic functions, contour integrals &amp; residues (Ch. 4) · <a href="jupyterlite/lab/index.html?path=ComplexAnalysis.ipynb" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/RealAnalysis.ipynb" download>RealAnalysis.ipynb</a> – Measure theory, Lebesgue integration &amp; <i>L<sup>p</sup></i> spaces (Ch. 5) · <a href="jupyterlite/lab/index.html?path=RealAnalysis.ipynb" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/MetricSpaces.ipynb" download>MetricSpaces.ipynb</a> – Metric topology, completeness &amp; fixed points (Ch. 6) · <a href="jupyterlite/lab/index.html?path=MetricSpaces.ipynb" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/Functional%20Calculus.ipynb" download>Functional Calculus.ipynb</a> – Matrix and operator functional calculus (Ch. 9) · <a href="jupyterlite/lab/index.html?path=Functional%20Calculus.ipynb" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/Resolvent%20and%20Sensitivity.ipynb" download>Resolvent and Sensitivity.ipynb</a> – Resolvent norms &amp; non-normal eigenvalue sensitivity (Ch. 10–11) · <a href="jupyterlite/lab/index.html?path=Resolvent%20and%20Sensitivity.ipynb" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/Norm%20Growth%20and%20Stability.ipynb" download>Norm Growth and Stability.ipynb</a> – Semigroup norm growth &amp; non-modal stability (Ch. 11) · <a href="jupyterlite/lab/index.html?path=Norm%20Growth%20and%20Stability.ipynb" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/transient-growth.ipynb" download>transient-growth.ipynb</a> – Geometric visualization of non-normal transient amplification (Ch. 11) · <a href="jupyterlite/lab/index.html?path=transient-growth.ipynb" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/spectral_clustering_data.ipynb" download>spectral_clustering_data.ipynb</a> – Spectral clustering on non-convex manifold benchmarks (Ch. 13) · <a href="jupyterlite/lab/index.html?path=spectral_clustering_data.ipynb" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/NeuralFields.ipynb" download>NeuralFields.ipynb</a> – Cortical neural fields, Nyquist winding &amp; delay stability switching (Ch. 14) · <a href="jupyterlite/lab/index.html?path=NeuralFields.ipynb" target="_blank" rel="noopener">Open in Lab</a></li>
+            </ul>
+
+            <h3>Python Scripts (Chapter 6 Worked Solutions)</h3>
+            <ul>
+                <li><a href="code/NumericalVerificationOfCompleteness.py" download>NumericalVerificationOfCompleteness.py</a> – Numerical verification of metric completion (&#8474; and &radic;2) · <a href="jupyterlite/lab/index.html?path=NumericalVerificationOfCompleteness.py" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/fixed_point_iteration_b.py" download>fixed_point_iteration_b.py</a> – Fixed-point iteration: Exercise (b) · <a href="jupyterlite/lab/index.html?path=fixed_point_iteration_b.py" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/fixed_point_iteration_c.py" download>fixed_point_iteration_c.py</a> – Fixed-point iteration: Exercise (c) · <a href="jupyterlite/lab/index.html?path=fixed_point_iteration_c.py" target="_blank" rel="noopener">Open in Lab</a></li>
+                <li><a href="code/fixed_point_iteration_d.py" download>fixed_point_iteration_d.py</a> – Fixed-point iteration: Exercise (d) · <a href="jupyterlite/lab/index.html?path=fixed_point_iteration_d.py" target="_blank" rel="noopener">Open in Lab</a></li>
+            </ul>
+        </section>
+    </main>
 
     <footer>
-        <p>© 2026 Olaf Bochmann. All rights reserved.</p>
+        <p>© 2026 Olaf Bochmann. All rights reserved. · <a href="https://github.com/OleBo/Spectral-Methods">GitHub Repository</a></p>
     </footer>
 </body>
 </html>
