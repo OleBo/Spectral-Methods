@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="An interactive introduction to vector spaces over the real and complex fields, with axioms, examples and a connection to spectral theory.">
+    <title>Vector Spaces — Interactive Learning Sheet | Spectral Methods in Complex Systems</title>
+
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
+
+    <script>
+    window.MathJax = {
+        tex: {
+            inlineMath: [['\\(', '\\)']],
+            displayMath: [['\\[', '\\]']]
+        },
+        options: {
+            skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        },
+        chtml: { scale: 1.0 }
+    };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        :root {
+            --accent: #244b70;
+            --accent-dark: #183650;
+            --soft-blue: #edf3f8;
+            --soft-grey: #f4f5f6;
+            --line: #d8dee5;
+            --muted: #596675;
+            --good: #24633d;
+            --bad: #9b3434;
+        }
+
+        body { line-height: 1.65; }
+        header { padding-bottom: 1.4rem; }
+        header h1 { margin-bottom: .35rem; }
+        header .subtitle { color: var(--muted); margin-top: 0; }
+        main { max-width: 920px; }
+        h2, h3 { color: var(--accent-dark); }
+        h2 { margin-top: 2.2rem; }
+        h3 { margin-top: 1.5rem; }
+        a { color: var(--accent); }
+        .eyebrow {
+            color: var(--muted); text-transform: uppercase; letter-spacing: .08em;
+            font-size: .76rem; font-weight: 700; margin-bottom: .3rem;
+        }
+        .lead { font-size: 1.08rem; }
+        .math-panel {
+            background: var(--soft-grey); border: 1px solid var(--line);
+            border-left: 4px solid var(--accent); border-radius: 6px;
+            padding: 1rem 1.2rem; margin: 1rem 0; overflow-x: auto;
+        }
+        .definition {
+            background: var(--soft-blue); border: 1px solid #d5e1ec;
+            border-radius: 8px; padding: 1rem 1.25rem; margin: 1.2rem 0;
+        }
+        .definition strong { color: var(--accent-dark); }
+        .tabs {
+            display: flex; flex-wrap: wrap; gap: .45rem;
+            border-bottom: 1px solid var(--line); padding-bottom: .75rem;
+            margin: 1.5rem 0 1rem;
+        }
+        .tabs button, .action-button {
+            border: 1px solid #b8c5d1; background: white; color: var(--accent-dark);
+            border-radius: 5px; padding: .48rem .85rem; font: inherit;
+            font-size: .94rem; cursor: pointer;
+        }
+        .tabs button[aria-selected="true"], .action-button.primary {
+            background: var(--accent); border-color: var(--accent); color: white;
+        }
+        .tabs button:focus-visible, .action-button:focus-visible,
+        a:focus-visible, input:focus-visible {
+            outline: 3px solid #9bbbd8; outline-offset: 2px;
+        }
+        .tab-panel { padding: .2rem 0 .5rem; }
+        .tab-panel[hidden] { display: none; }
+        .axiom-list { padding-left: 1.5rem; }
+        .axiom-list li { margin: .85rem 0; }
+        .axiom-name { font-weight: 700; color: var(--accent-dark); }
+        .two-col {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        .example-card {
+            border: 1px solid var(--line); border-radius: 7px;
+            padding: .9rem 1rem; background: white;
+        }
+        .example-card h3 { margin-top: .2rem; font-size: 1.08rem; }
+        .tag {
+            display: inline-block; font-size: .76rem; font-weight: 700;
+            letter-spacing: .03em; color: var(--accent-dark);
+            background: var(--soft-blue); border-radius: 3px; padding: .12rem .4rem;
+        }
+        .interactive-box {
+            border: 1px solid var(--line); border-radius: 8px;
+            padding: 1rem 1.2rem; margin: 1.2rem 0; background: #fff;
+        }
+        .interactive-box h3 { margin-top: 0; }
+        .field-switch {
+            display: flex; flex-wrap: wrap; align-items: center; gap: .7rem;
+            margin: .8rem 0;
+        }
+        .field-switch label { margin: 0; }
+        .field-switch input { width: auto; }
+        .result {
+            padding: .8rem 1rem; border-radius: 6px; background: var(--soft-grey);
+            margin-top: .8rem; min-height: 3rem;
+        }
+        .result.good { border-left: 4px solid var(--good); }
+        .result.bad { border-left: 4px solid var(--bad); }
+        .small-note { color: var(--muted); font-size: .92rem; }
+        .back-link { font-size: .92rem; }
+        .step-list li { margin: .45rem 0; }
+        .footer-note { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1rem; }
+        @media (max-width: 650px) {
+            .two-col { grid-template-columns: 1fr; }
+            .tabs button { flex: 1 1 auto; }
+            .math-panel, .definition { padding: .8rem; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .tab-panel { animation: fade-in .16s ease-out; }
+            @keyframes fade-in { from { opacity: .65; } to { opacity: 1; } }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <p class="eyebrow">Interactive learning sheet · Mathematical foundations</p>
+    <h1>Vector Spaces</h1>
+    <p class="subtitle">Definitions, axioms, examples, and the choice of scalar field</p>
+    <p><strong>Spectral Methods in Complex Systems</strong> · Companion material</p>
+</header>
+
+<main>
+    <p class="back-link"><a href="../index.html">← Back to the book companion website</a></p>
+
+    <section aria-labelledby="orientation">
+        <p class="lead" id="orientation">
+            Vector spaces provide the algebraic language in which linear operators,
+            eigenvalues, and resolvents are defined. The central choice is not only
+            which objects count as vectors, but also which scalars are allowed to act on them.
+        </p>
+        <div class="definition">
+            <strong>Guiding idea.</strong> A vector space is a set in which vectors can be
+            added and multiplied by scalars, with these operations satisfying a small
+            collection of consistency rules.
+        </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Vector space topics">
+        <button type="button" role="tab" id="tab-definition" aria-controls="panel-definition" aria-selected="true">Definition</button>
+        <button type="button" role="tab" id="tab-axioms" aria-controls="panel-axioms" aria-selected="false" tabindex="-1">Axioms</button>
+        <button type="button" role="tab" id="tab-examples" aria-controls="panel-examples" aria-selected="false" tabindex="-1">Examples</button>
+        <button type="button" role="tab" id="tab-field" aria-controls="panel-field" aria-selected="false" tabindex="-1">The scalar field</button>
+        <button type="button" role="tab" id="tab-spectral" aria-controls="panel-spectral" aria-selected="false" tabindex="-1">Spectral connection</button>
+    </nav>
+
+    <section id="panel-definition" class="tab-panel" role="tabpanel" aria-labelledby="tab-definition">
+        <h2>1. Definition</h2>
+        <p>
+            Let \(\mathbb K\) be a field, usually \(\mathbb R\) or \(\mathbb C\).
+            A <em>vector space over \(\mathbb K\)</em> is a nonempty set \(V\), equipped with
+            two operations:
+        </p>
+        <div class="math-panel">
+            \[
+            \begin{aligned}
+            + &: V\times V\longrightarrow V,
+            & (u,v)&\longmapsto u+v,\\
+            \cdot &: \mathbb K\times V\longrightarrow V,
+            & (\alpha,v)&\longmapsto \alpha v.
+            \end{aligned}
+            \]
+        </div>
+        <p>
+            The operations must satisfy the vector-space axioms listed in the next tab.
+            The elements of \(V\) are called <em>vectors</em>; the elements of
+            \(\mathbb K\) are called <em>scalars</em>.
+        </p>
+        <h3>Why specify the field?</h3>
+        <p>
+            The same underlying set can be a vector space over one field but not another,
+            or it can have different linear structure depending on the field. For example,
+            \(\mathbb C\) is a one-dimensional vector space over \(\mathbb C\), but a
+            two-dimensional vector space over \(\mathbb R\).
+        </p>
+        <div class="math-panel">
+            \[
+            \mathbb C = \{a+ib : a,b\in\mathbb R\}
+            = \operatorname{span}_{\mathbb R}\{1,i\}.
+            \]
+        </div>
+    </section>
+
+    <section id="panel-axioms" class="tab-panel" role="tabpanel" aria-labelledby="tab-axioms" hidden>
+        <h2>2. The eight vector-space axioms</h2>
+        <p>
+            For all \(u,v,w\in V\) and \(\alpha,\beta\in\mathbb K\), the following
+            properties must hold. They can be grouped into the additive structure of
+            \(V\) and the compatibility of scalar multiplication with addition.
+        </p>
+        <h3>Addition: \(V\) is an abelian group</h3>
+        <ol class="axiom-list">
+            <li><span class="axiom-name">Associativity:</span>
+                \((u+v)+w=u+(v+w)\).</li>
+            <li><span class="axiom-name">Commutativity:</span>
+                \(u+v=v+u\).</li>
+            <li><span class="axiom-name">Zero vector:</span>
+                There exists \(0_V\in V\) such that \(v+0_V=v\).</li>
+            <li><span class="axiom-name">Additive inverse:</span>
+                For every \(v\in V\), there exists \(-v\in V\) such that
+                \(v+(-v)=0_V\).</li>
+        </ol>
+        <h3>Scalar multiplication: compatibility rules</h3>
+        <ol class="axiom-list" start="5">
+            <li><span class="axiom-name">Distributivity over vector addition:</span>
+                \(\alpha(u+v)=\alpha u+\alpha v\).</li>
+            <li><span class="axiom-name">Distributivity over scalar addition:</span>
+                \((\alpha+\beta)v=\alpha v+\beta v\).</li>
+            <li><span class="axiom-name">Associativity of scalar multiplication:</span>
+                \(\alpha(\beta v)=(\alpha\beta)v\).</li>
+            <li><span class="axiom-name">Scalar identity:</span>
+                \(1_{\mathbb K}v=v\).</li>
+        </ol>
+        <div class="definition">
+            <strong>Useful consequence.</strong> The zero scalar annihilates every vector:
+            \(0_{\mathbb K}v=0_V\). Also, \(\alpha 0_V=0_V\) and
+            \((-1)v=-v\). These follow from the axioms; they need not be added as separate axioms.
+        </div>
+        <div class="interactive-box">
+            <h3>Check your understanding</h3>
+            <p>Which axiom guarantees that multiplying a sum of vectors by a scalar can be done term by term?</p>
+            <button type="button" class="action-button" id="show-axiom-answer" aria-expanded="false" aria-controls="axiom-answer">Reveal answer</button>
+            <div id="axiom-answer" class="result" hidden>
+                <strong>Axiom 5 — distributivity over vector addition:</strong>
+                \(\alpha(u+v)=\alpha u+\alpha v\).
+            </div>
+        </div>
+    </section>
+
+    <section id="panel-examples" class="tab-panel" role="tabpanel" aria-labelledby="tab-examples" hidden>
+        <h2>3. Examples and non-examples</h2>
+        <div class="two-col">
+            <article class="example-card">
+                <span class="tag">Vector space</span>
+                <h3>Coordinate space</h3>
+                <p>\(\mathbb R^n\) over \(\mathbb R\), with componentwise operations:</p>
+                \[
+                (x_1,\ldots,x_n)+(y_1,\ldots,y_n)
+                =(x_1+y_1,\ldots,x_n+y_n).
+                \]
+            </article>
+            <article class="example-card">
+                <span class="tag">Vector space</span>
+                <h3>Complex coordinate space</h3>
+                <p>\(\mathbb C^n\) over \(\mathbb C\). It is also a vector space over \(\mathbb R\), of real dimension \(2n\).</p>
+            </article>
+            <article class="example-card">
+                <span class="tag">Vector space</span>
+                <h3>Polynomials</h3>
+                <p>The set \(\mathcal P(\mathbb R)\) of real polynomials, with the usual addition and scalar multiplication.</p>
+            </article>
+            <article class="example-card">
+                <span class="tag">Vector space</span>
+                <h3>Functions</h3>
+                <p>For a set \(\Omega\), all functions \(f:\Omega\to\mathbb R\) form a vector space under pointwise operations.</p>
+            </article>
+            <article class="example-card">
+                <span class="tag">Vector space</span>
+                <h3>Matrices</h3>
+                <p>The set \(\mathbb R^{m\times n}\) of real \(m\times n\) matrices is a vector space over \(\mathbb R\).</p>
+            </article>
+            <article class="example-card">
+                <span class="tag">Not a vector space</span>
+                <h3>Positive real numbers</h3>
+                <p>\((0,\infty)\subset\mathbb R\) is not a vector space over \(\mathbb R\): it does not contain the zero vector and is not closed under multiplication by negative scalars.</p>
+            </article>
+        </div>
+
+        <div class="interactive-box">
+            <h3>Test a proposed subset of \(\mathbb R^2\)</h3>
+            <p>Consider the set \(W=\{(x,y)\in\mathbb R^2:y=mx\}\), where \(m\) is fixed. Is it a vector subspace?</p>
+            <button type="button" class="action-button" id="check-subspace">Show the test</button>
+            <div id="subspace-result" class="result" hidden>
+                <strong>Yes.</strong> It contains \((0,0)\), and if \(u=(x_1,mx_1)\) and
+                \(v=(x_2,mx_2)\), then
+                \[
+                u+v=(x_1+x_2,m(x_1+x_2))\in W.
+                \]
+                For every \(\alpha\in\mathbb R\),
+                \(\alpha u=(\alpha x_1,m\alpha x_1)\in W\).
+                Thus it is closed under addition and scalar multiplication.
+            </div>
+        </div>
+    </section>
+
+    <section id="panel-field" class="tab-panel" role="tabpanel" aria-labelledby="tab-field" hidden>
+        <h2>4. The scalar field matters</h2>
+        <p>
+            A particularly clear example is the planar quarter-turn
+            \[
+            A=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+            \]
+            Its characteristic polynomial is \(\lambda^2+1\). Whether its eigenvalues
+            exist in the chosen scalar field changes the spectral description.
+        </p>
+        <div class="interactive-box">
+            <h3>Choose the scalar field</h3>
+            <div class="field-switch" role="group" aria-label="Scalar field">
+                <label><input type="radio" name="field" value="R" checked> \(\mathbb R\)</label>
+                <label><input type="radio" name="field" value="C"> \(\mathbb C\)</label>
+            </div>
+            <div id="field-result" class="result" aria-live="polite">
+                <strong>Over \(\mathbb R\):</strong> the characteristic polynomial
+                \(\lambda^2+1\) has no real roots. Therefore \(A\) has no real eigenvalues
+                and no nonzero real eigenvectors.
+            </div>
+        </div>
+        <h3>Geometric interpretation</h3>
+        <p>
+            Acting on a real vector, \(A\) rotates the plane by \(90^\circ\).
+            No nonzero real vector remains on its original line after this rotation.
+            Over \(\mathbb C\), the eigenvalues \(i\) and \(-i\) become available.
+        </p>
+        <div class="math-panel">
+            \[
+            \det(\lambda I-A)=
+            \det\begin{pmatrix}\lambda&1\\-1&\lambda\end{pmatrix}
+            =\lambda^2+1=(\lambda-i)(\lambda+i).
+            \]
+        </div>
+        <p class="small-note">
+            The field extension does not change the matrix entries; it changes the
+            scalars and vectors admitted in the eigenvalue problem.
+        </p>
+    </section>
+
+    <section id="panel-spectral" class="tab-panel" role="tabpanel" aria-labelledby="tab-spectral" hidden>
+        <h2>5. From vector spaces to spectral theory</h2>
+        <p>
+            Once a vector space is given, a <em>linear operator</em> is a map
+            \(T:V\to V\) satisfying
+        </p>
+        <div class="math-panel">
+            \[
+            T(\alpha u+\beta v)=\alpha T(u)+\beta T(v)
+            \qquad
+            (u,v\in V,\ \alpha,\beta\in\mathbb K).
+            \]
+        </div>
+        <p>
+            In finite dimensions, choosing a basis represents \(T\) by a matrix.
+            The eigenvalue equation asks whether there are a nonzero vector \(v\)
+            and a scalar \(\lambda\in\mathbb K\) such that
+        </p>
+        <div class="math-panel">
+            \[
+            Tv=\lambda v.
+            \]
+        </div>
+        <p>
+            The resolvent makes the scalar field especially visible. For a finite
+            dimensional operator represented by \(A\), define
+        </p>
+        <div class="math-panel">
+            \[
+            R(z,A)=(zI-A)^{-1},
+            \]
+            whenever \(zI-A\) is invertible. The spectrum consists of the values
+            for which this inverse does not exist.
+        </div>
+        <ol class="step-list">
+            <li><strong>Vector space:</strong> specifies the vectors and admissible scalars.</li>
+            <li><strong>Linear operator:</strong> describes a structure-preserving transformation.</li>
+            <li><strong>Spectrum:</strong> identifies the scalars at which invertibility fails.</li>
+            <li><strong>Resolvent:</strong> measures and encodes the response away from the spectrum.</li>
+        </ol>
+        <div class="definition">
+            <strong>Perspective.</strong> Vector spaces are the algebraic starting point.
+            Norms, inner products, topology, and completeness add the analytic structure
+            needed for infinite-dimensional spectral theory.
+        </div>
+    </section>
+
+    <section>
+        <h2>Quick recap</h2>
+        <ul>
+            <li>A vector space is defined relative to a field \(\mathbb K\).</li>
+            <li>Vector addition makes \(V\) an abelian group.</li>
+            <li>Scalar multiplication is compatible with addition and field multiplication.</li>
+            <li>The scalar field can change the dimension and the spectrum.</li>
+            <li>Linear operators on vector spaces are the starting point for spectral theory.</li>
+        </ul>
+    </section>
+
+    <section class="footer-note">
+        <p class="small-note">
+            Companion material for <em>Spectral Methods in Complex Systems</em>.
+            Mathematical notation is rendered with MathJax. This page is self-contained
+            apart from the external Simple.css and MathJax stylesheets/scripts.
+        </p>
+        <p><a href="../index.html">← Return to the book companion website</a></p>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 Olaf Bochmann · <a href="https://github.com/OleBo/Spectral-Methods">GitHub repository</a></p>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function activateTab(tab, moveFocus) {
+        tabs.forEach((item) => {
+            const selected = item === tab;
+            item.setAttribute('aria-selected', String(selected));
+            item.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach((panel) => {
+            panel.hidden = panel.id !== tab.getAttribute('aria-controls');
+        });
+        if (moveFocus) tab.focus();
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise();
+        }
+    }
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab, false));
+        tab.addEventListener('keydown', (event) => {
+            let nextIndex = index;
+            if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+            else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+            else if (event.key === 'Home') nextIndex = 0;
+            else if (event.key === 'End') nextIndex = tabs.length - 1;
+            else return;
+            event.preventDefault();
+            activateTab(tabs[nextIndex], true);
+        });
+    });
+
+    const revealButton = document.getElementById('show-axiom-answer');
+    const axiomAnswer = document.getElementById('axiom-answer');
+    revealButton.addEventListener('click', () => {
+        const opening = axiomAnswer.hidden;
+        axiomAnswer.hidden = !opening;
+        revealButton.setAttribute('aria-expanded', String(opening));
+        revealButton.textContent = opening ? 'Hide answer' : 'Reveal answer';
+        if (opening && window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise([axiomAnswer]);
+        }
+    });
+
+    const subspaceButton = document.getElementById('check-subspace');
+    const subspaceResult = document.getElementById('subspace-result');
+    subspaceButton.addEventListener('click', () => {
+        subspaceResult.hidden = !subspaceResult.hidden;
+        subspaceButton.textContent = subspaceResult.hidden ? 'Show the test' : 'Hide the test';
+        if (!subspaceResult.hidden && window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise([subspaceResult]);
+        }
+    });
+
+    const fieldResult = document.getElementById('field-result');
+    document.querySelectorAll('input[name="field"]').forEach((input) => {
+        input.addEventListener('change', () => {
+            if (input.value === 'R' && input.checked) {
+                fieldResult.className = 'result';
+                fieldResult.innerHTML = '<strong>Over \\\\(\\\\mathbb R\\\\):</strong> the characteristic polynomial \\\\(\\\\lambda^2+1\\\\) has no real roots. Therefore \\\\(A\\\\) has no real eigenvalues and no nonzero real eigenvectors.';
+            } else if (input.value === 'C' && input.checked) {
+                fieldResult.className = 'result good';
+                fieldResult.innerHTML = '<strong>Over \\\\(\\\\mathbb C\\\\):</strong> the eigenvalues are \\\\(\\\\lambda= i\\\\) and \\\\(\\\\lambda=-i\\\\). Corresponding eigenvectors are \\\\( (1,-i)^T\\\\) and \\\\( (1,i)^T\\\\), respectively.';
+            }
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise([fieldResult]);
+            }
+        });
+    });
+})();
+</script>
+</body>
+</html>
