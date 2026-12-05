@@ -81,10 +81,118 @@
 
         <section id="interactive-reference">
             <h2>Interactive Learning Sheets</h2>
-                <p>Explore mathematical foundations through interactive explanations and examples.</p>
-                <ul>
-                    <li><a href="interactive/vector-spaces.html">Vector Spaces — Definition, Axioms and Examples</a></li>
-                </ul>
+            <p>
+                Follow the mathematical progression of the book. Each topic connects formal
+                ideas to intuition, examples, and computational exploration; new interactive
+                sheets will be added along this path.
+            </p>
+            <ol class="learning-path">
+                <li class="learning-step">
+                    <div class="learning-step-heading">
+                        <h3>Vector Spaces and Linear Operators</h3>
+                        <span class="learning-status available">Interactive sheet available</span>
+                    </div>
+                    <p>Build the algebraic language of operators, eigenvectors, and spectra.</p>
+                    <p class="learning-links">
+                        <a href="interactive/vector-spaces.html">Open the interactive sheet</a>
+                        <span>Book: <a href="samples/toc.pdf">Chapter 2</a></span>
+                        <a href="jupyterlite/lab/index.html?path=Linear%20Algebra%20and%20Matrix%20Analysis.ipynb">Explore the linear algebra notebook</a>
+                    </p>
+                </li>
+                <li class="learning-step">
+                    <div class="learning-step-heading">
+                        <h3>Matrix Decompositions and Spectral Structure</h3>
+                        <span class="learning-status resources">Notebook available</span>
+                    </div>
+                    <p>See how matrix structure, eigenvalues, and decompositions reveal an operator’s behavior.</p>
+                    <p class="learning-links">
+                        <span>Book: <a href="samples/toc.pdf">Chapters 2–3</a></span>
+                        <a href="jupyterlite/lab/index.html?path=Linear%20Algebra%20and%20Matrix%20Analysis.ipynb">Explore the linear algebra notebook</a>
+                    </p>
+                </li>
+                <li class="learning-step">
+                    <div class="learning-step-heading">
+                        <h3>Complex Analysis and Resolvents</h3>
+                        <span class="learning-status resources">Notebooks available</span>
+                    </div>
+                    <p>Connect holomorphic functions and contour integrals to resolvents and spectral projections.</p>
+                    <p class="learning-links">
+                        <span>Book: <a href="samples/toc.pdf">Chapters 4 and 8–9</a></span>
+                        <a href="jupyterlite/lab/index.html?path=ComplexAnalysis.ipynb">Explore complex analysis</a>
+                        <a href="jupyterlite/lab/index.html?path=Resolvent%20and%20Sensitivity.ipynb">Explore resolvents and sensitivity</a>
+                    </p>
+                </li>
+                <li class="learning-step">
+                    <div class="learning-step-heading">
+                        <h3>Normed Spaces and Functional Analysis</h3>
+                        <span class="learning-status resources">Notebooks available</span>
+                    </div>
+                    <p>Move from algebra to convergence, completeness, and the analytic structure of function spaces.</p>
+                    <p class="learning-links">
+                        <span>Book: <a href="samples/toc.pdf">Chapters 5–7</a></span>
+                        <a href="jupyterlite/lab/index.html?path=RealAnalysis.ipynb">Explore real analysis</a>
+                        <a href="jupyterlite/lab/index.html?path=MetricSpaces.ipynb">Explore metric spaces</a>
+                    </p>
+                </li>
+                <li class="learning-step">
+                    <div class="learning-step-heading">
+                        <h3>Banach and Hilbert Spaces</h3>
+                        <span class="learning-status planned">Interactive sheet planned</span>
+                    </div>
+                    <p>Study complete normed spaces and inner-product geometry as the setting for infinite-dimensional operators.</p>
+                    <p class="learning-links">
+                        <span>Book: <a href="samples/toc.pdf">Chapters 7–8</a></span>
+                        <a href="jupyterlite/lab/index.html?path=MetricSpaces.ipynb">Review completeness and metric spaces</a>
+                    </p>
+                </li>
+                <li class="learning-step">
+                    <div class="learning-step-heading">
+                        <h3>Spectral Theory and Semigroups</h3>
+                        <span class="learning-status resources">Notebooks available</span>
+                    </div>
+                    <p>Extend eigenvalue ideas to operators on function spaces and follow how operators generate evolution.</p>
+                    <p class="learning-links">
+                        <span>Book: <a href="samples/toc.pdf">Chapters 8–9</a></span>
+                        <a href="jupyterlite/lab/index.html?path=Functional%20Calculus.ipynb">Explore functional calculus</a>
+                        <a href="jupyterlite/lab/index.html?path=Norm%20Growth%20and%20Stability.ipynb">Explore semigroup growth and stability</a>
+                    </p>
+                </li>
+                <li class="learning-step">
+                    <div class="learning-step-heading">
+                        <h3>Non-Normal Operators and Pseudospectra</h3>
+                        <span class="learning-status resources">Notebooks available</span>
+                    </div>
+                    <p>Go beyond eigenvalues to investigate sensitivity, resolvent growth, and transient amplification.</p>
+                    <p class="learning-links">
+                        <span>Book: <a href="samples/toc.pdf">Chapter 11</a></span>
+                        <a href="jupyterlite/lab/index.html?path=Resolvent%20and%20Sensitivity.ipynb">Explore resolvents and sensitivity</a>
+                        <a href="jupyterlite/lab/index.html?path=transient-growth.ipynb">Explore transient growth</a>
+                    </p>
+                </li>
+            </ol>
+            <p class="small-note">Book links open the complete table of contents PDF. Notebook links open in the JupyterLite lab when it is available on the hosted site.</p>
+        </section>
+
+        <section id="short-urls">
+            <h2>Short URLs for Book References</h2>
+            <p>These stable links redirect to the learning sheet or launch each notebook in JupyterLite.</p>
+            <h3>Learning sheet</h3>
+            <ul>
+                <li><a href="s/vectors/"><code>https://olebo.github.io/Spectral-Methods/s/vectors/</code></a> — Vector Spaces</li>
+            </ul>
+            <h3>Jupyter notebooks</h3>
+            <ul>
+                <li><a href="n/linear/"><code>https://olebo.github.io/Spectral-Methods/n/linear/</code></a> — Linear Algebra and Matrix Analysis</li>
+                <li><a href="n/complex/"><code>https://olebo.github.io/Spectral-Methods/n/complex/</code></a> — Complex Analysis</li>
+                <li><a href="n/real/"><code>https://olebo.github.io/Spectral-Methods/n/real/</code></a> — Real Analysis</li>
+                <li><a href="n/metric/"><code>https://olebo.github.io/Spectral-Methods/n/metric/</code></a> — Metric Spaces</li>
+                <li><a href="n/calculus/"><code>https://olebo.github.io/Spectral-Methods/n/calculus/</code></a> — Functional Calculus</li>
+                <li><a href="n/resolvent/"><code>https://olebo.github.io/Spectral-Methods/n/resolvent/</code></a> — Resolvent and Sensitivity</li>
+                <li><a href="n/growth/"><code>https://olebo.github.io/Spectral-Methods/n/growth/</code></a> — Norm Growth and Stability</li>
+                <li><a href="n/transient/"><code>https://olebo.github.io/Spectral-Methods/n/transient/</code></a> — Transient Growth</li>
+                <li><a href="n/clustering/"><code>https://olebo.github.io/Spectral-Methods/n/clustering/</code></a> — Spectral Clustering</li>
+                <li><a href="n/neural/"><code>https://olebo.github.io/Spectral-Methods/n/neural/</code></a> — Neural Fields</li>
+            </ul>
         </section>
 
         <section id="resources">

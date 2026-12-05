@@ -61,7 +61,7 @@ The monograph comprises **14 chapters organized into 3 parts**, followed by **Ap
 - **Part III — Complex Systems and High-Impact Applications**
   - **Chapter 12:** *Spectral Methods in Dynamical Systems and Chaos* — Linear stability, Lorenz bifurcations, Koopman & Perron–Frobenius transfer operators, Oseledets Lyapunov exponents, Ruelle–Pollicott resonances
   - **Chapter 13:** *Networks and Spectral Graph Theory* — Combinatorial & normalized Laplacians, Fiedler algebraic connectivity, Cheeger inequalities, modularity, Hashimoto non-backtracking matrices
-  - **Chapter 14:** *High-Impact Applications of Spectral Methods in Complex Systems*
+  - **Chapter 14:** *High-Impact Applications in Complex Systems*
     1. *The Spectral–Resolvent–Evolution Synthesis Framework*
     2. *Detectability Phase Transitions in Sparse Networks: Stochastic Block Models, Non-Backtracking Spectra, and the Bethe Hessian*
     3. *Cortical Neurodynamics with Axonal Delays and Synaptic Plasticity: Banach History Semigroups, Multiscale Nyquist Winding, and Pattern Formation*
