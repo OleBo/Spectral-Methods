@@ -1,14 +1,13 @@
-# Spectral Methods in Complex Systems
+# Resolvent Geometry of Complex Systems
 
-**From Mathematical Foundations and Resolvent Geometry to Dynamical Networks and High-Impact Applications**  
 **Author:** Olaf Bochmann · **Edition:** 2026 (xx + 491 pages)
 
-[![Companion Website](https://img.shields.io/badge/Website-GitHub_Pages-1964B4)](https://olebo.github.io/Spectral-Methods/)
+[![Companion Website](https://img.shields.io/badge/Website-GitHub_Pages-1964B4)](https://olebo.github.io/Spectral-Methods/) 
 [![JupyterLite Lab](https://img.shields.io/badge/Launch-JupyterLite_Interactive_Lab-F37626?logo=jupyter&logoColor=white)](https://olebo.github.io/Spectral-Methods/jupyterlite/)
 
 <p align="center">
   <a href="samples/cover.pdf">
-    <img src="images/cover.jpg" alt="Spectral Methods in Complex Systems — Book Cover" width="320">
+    <img src="images/cover.jpg" alt="Resolvent Geometry of Complex Systems — Book Cover" width="320">
   </a>
 </p>
 
@@ -16,13 +15,13 @@
 
 ## Overview
 
-Complex systems—ranging from cortical neural circuits, turbulent shear flows, and climate tipping elements to epidemic contagion, power-grid synchronization, and graph machine learning—share a defining structural tension: microscopic interactions coupled across many degrees of freedom generate emergent macroscopic organization.
+Complex systems—ranging from cortical neural circuits, turbulent shear flows, and climate tipping elements to epidemic contagion, power-grid synchronization, and graph machine learning—share a deep mathematical structure: their dynamical behavior is governed by operators, spectra, resolvents, and evolution semigroups acting on finite- and infinite-dimensional spaces.
 
-*Spectral Methods in Complex Systems* builds a self-contained mathematical and computational bridge from first principles to frontier research applications. A central theme of the monograph is that **eigenvalues alone tell only half the story**: whenever interactions are directed, delayed, open, or advection-dominated, the governing operators become *non-normal*, and finite-time behavior is controlled by the **Spectral–Resolvent–Evolution triad**:
+*Resolvent Geometry of Complex Systems* builds a self-contained mathematical and computational bridge from first principles to frontier research applications. A central theme of the monograph is that the interplay between the spectrum, the pseudospectrum, resolvent geometry, and spectral projectors determines not only eigenvalue-based stability but also transient amplification, sensitivity, pattern formation, and long-time organization in complex systems.
 
 1. **Spectrum $\sigma(\mathcal{L})$** — intrinsic oscillation frequencies, conservation laws, spectral gaps, and asymptotic decay rates;
 2. **Resolvent $(zI - \mathcal{L})^{-1}$ and $\varepsilon$-Pseudospectrum $\sigma_\varepsilon(\mathcal{L})$** — perturbation sensitivity, harmonic response gain, and non-orthogonal mode interference;
-3. **Functional Calculus $f(\mathcal{L})$ and Evolution Semigroups $e^{t\mathcal{L}}$** — rigorous translation of complex-analytic resolvent geometry into transient amplification, multiscale graph filters, and long-time stability bounds.
+3. **Functional Calculus $f(\mathcal{L})$ and Evolution Semigroups $e^{t\mathcal{L}}$** — rigorous translation of complex-analytic resolvent geometry into transient amplification, multiscale gradients, and emergent coherent structures.
 
 ---
 
@@ -30,7 +29,7 @@ Complex systems—ranging from cortical neural circuits, turbulent shear flows, 
 
 > **Note:** In accordance with copyright and publisher policy, **the full text of this book is not available in this public repository.**  
 >
-> *Spectral Methods in Complex Systems* (2026 Edition, xx + 491 pp., ISBN `978-0-00000-000-0`) is published by **Academic Publisher** *(publisher placeholder — full print and digital editions available through the publisher and academic booksellers)*. This public companion repository hosts front-matter previews, a sample introductory chapter, and open interactive code/notebooks.
+> *Resolvent Geometry of Complex Systems* (2026 Edition, xx + 491 pp., ISBN `978-0-00000-000-0`) is published by **Academic Publisher** *(publisher placeholder — full print and digital editions available upon formal publication)*.
 
 ### Sample Excerpts (PDF)
 
@@ -43,25 +42,25 @@ Complex systems—ranging from cortical neural circuits, turbulent shear flows, 
 
 ## Book Architecture
 
-The monograph comprises **14 chapters organized into 3 parts**, followed by **Appendix A (*Spectral Toolkit*)**, **Solutions to Selected Exercises**, a unified **Bibliography**, and a comprehensive **Subject & Theorem Index**:
+The monograph comprises **14 chapters organized into 3 parts**, followed by **Appendix A (*Spectral Toolkit*)**, **Solutions to Selected Exercises**, a unified **Bibliography**, and a comprehensive **Subject and Theorem Index**.
 
 - **Chapter 1:** *Introduction: Complex Systems and the Spectral Viewpoint*
-  - Emergence and the Spectral Lens · Historical Milestones (1822–2020s) · Four Complex-System Miniatures (Graph Laplacian Consensus, Non-Normal Transient Amplification, Markov Chains & PageRank, and the Spectral–Resolvent–Evolution Triad) · Roadmap
+  - Emergence and the Spectral Lens · Historical Milestones (1822–2020s) · Four Complex-System Miniatures (Graph Laplacian Consensus, Non-Normal Transient Amplification, Markov Chains & PageRank, Spectral Graph Embeddings)
 - **Part I — Mathematical Foundations**
   - **Chapter 2:** *Vector Spaces, Linear Operators, and Spectral Structure* — Coordinate-free operators, minimal polynomials, Jordan canonical form, spectral projectors, finite-dimensional adjoints
-  - **Chapter 3:** *Matrix Analysis, Decompositions, and Perturbation Theory* — Schur, Spectral, Polar & SVD decompositions, Courant–Fischer variational principles, Gershgorin disks, Perron–Frobenius theory, Weyl and Bauer–Fike perturbation bounds
-  - **Chapter 4:** *Foundations of Complex Analysis for Spectral Theory* — Holomorphicity, Cauchy contour integrals, Laurent series, Residue Theorem, Riesz projectors, Argument Principle & Rouché's Theorem
+  - **Chapter 3:** *Matrix Analysis, Decompositions, and Perturbation Theory* — Schur, Spectral, Polar & SVD decompositions, Courant–Fischer variational principles, Gershgorin disks, Perron–Frobenius theory
+  - **Chapter 4:** *Foundations of Complex Analysis for Spectral Theory* — Holomorphicity, Cauchy contour integrals, Laurent series, Residue Theorem, Riesz projectors, Argument Principle & Rouché's theorem
   - **Chapter 5:** *Real Analysis and Measure-Theoretic Foundations* — $\sigma$-algebras, Lebesgue integration, convergence theorems, $L^p$ duality, $L^2$ Hilbert space, Fubini–Tonelli
   - **Chapter 6:** *Metric Spaces and Basic Topology* — Completeness, compactness, connectedness, Baire Category Theorem, Banach contraction & fixed-point theorems, separability
 - **Part II — Core and Computational Spectral Methods**
-  - **Chapter 7:** *Functional Analysis for Spectral Theory* — Banach and Hilbert spaces, Riesz representation, Hahn–Banach, Baire-category pillars, compact operators & Fredholm alternative, Sobolev spaces & elliptic operators
-  - **Chapter 8:** *Fundamental Spectral Theory in Banach and Hilbert Spaces* — Neumann series, fine spectral structure, Weyl's criterion & essential spectra, unbounded self-adjoint operators, projection-valued measures, Stone's theorem & $C_0$-semigroups
-  - **Chapter 9:** *Functional Calculus: From Spectral Measures to Resolvent Geometry* — Continuous/Borel calculi, Riesz–Dunford holomorphic calculus, sectorial operators & McIntosh bounded $H^\infty$ calculus, fractional powers, Padé scaling-and-squaring & contour quadrature
-  - **Chapter 10:** *Numerical Spectral Methods and Algorithms* — Spectral pollution, eigenvalue conditioning, shifted QR, Lanczos & Implicitly Restarted Arnoldi (ARPACK), Shift-and-Invert & Jacobi–Davidson, Chebyshev/FFT PDE methods, Fast Multipole & randomized SVD
-  - **Chapter 11:** *Non-Normal Operators and Pseudospectra* — Defective Puiseux splitting, numerical range & abscissa, transient growth, Kreiss Matrix Theorem, infinite-dimensional pseudospectra, hydrodynamic shear transition, Hatano–Nelson skin effect & GPU/Krylov pseudospectral continuation
+  - **Chapter 7:** *Functional Analysis for Spectral Theory* — Banach and Hilbert spaces, Riesz representation, Hahn–Banach, Baire-category pillars, compact operators & Fredholm alternative, spectral theorems
+  - **Chapter 8:** *Fundamental Spectral Theory in Banach and Hilbert Spaces* — Neumann series, fine spectral structure, Weyl's criterion & essential spectra, unbounded self-adjoint operators, pseudoresolvents
+  - **Chapter 9:** *Functional Calculus: From Spectral Measures to Resolvent Geometry* — Continuous/Borel calculi, Riesz–Dunford holomorphic calculus, sectorial operators & McIntosh bounded $H^\infty$ calculus
+  - **Chapter 10:** *Numerical Spectral Methods and Algorithms* — Spectral pollution, eigenvalue conditioning, shifted QR, Lanczos & Implicitly Restarted Arnoldi (ARPACK), Shift-and-Invert & Jacobi–Davidson
+  - **Chapter 11:** *Non-Normal Operators and Pseudospectra* — Defective Puiseux splitting, numerical range & abscissa, transient growth, Kreiss Matrix Theorem, infinite-dimensional pseudospectral geometry
 - **Part III — Complex Systems and High-Impact Applications**
-  - **Chapter 12:** *Spectral Methods in Dynamical Systems and Chaos* — Linear stability, Lorenz bifurcations, Koopman & Perron–Frobenius transfer operators, Oseledets Lyapunov exponents, Ruelle–Pollicott resonances, Rayleigh–Bénard convection, Exact/Extended/Hankel DMD, Master-Stability & Kuramoto networks
-  - **Chapter 13:** *Networks and Spectral Graph Theory* — Combinatorial & normalized Laplacians, Fiedler algebraic connectivity, Cheeger inequalities, modularity, Hashimoto non-backtracking matrices, centrality, spectral clustering, diffusion maps & directed network non-normality
+  - **Chapter 12:** *Spectral Methods in Dynamical Systems and Chaos* — Linear stability, Lorenz bifurcations, Koopman & Perron–Frobenius transfer operators, Oseledets Lyapunov exponents, Ruelle–Pollicott resonances
+  - **Chapter 13:** *Networks and Spectral Graph Theory* — Combinatorial & normalized Laplacians, Fiedler algebraic connectivity, Cheeger inequalities, modularity, Hashimoto non-backtracking matrices
   - **Chapter 14:** *High-Impact Applications of Spectral Methods in Complex Systems*
     1. *The Spectral–Resolvent–Evolution Synthesis Framework*
     2. *Detectability Phase Transitions in Sparse Networks: Stochastic Block Models, Non-Backtracking Spectra, and the Bethe Hessian*
@@ -84,7 +83,7 @@ The monograph comprises **14 chapters organized into 3 parts**, followed by **Ap
 
 ## Companion Code & Interactive Notebooks
 
-All companion Python scripts and Jupyter notebooks live in [`code/`](code/) and can either be run locally or launched directly in your browser with **zero installation** via [JupyterLite](https://olebo.github.io/Spectral-Methods/jupyterlite/). Margin QR codes in the book link directly to these interactive resources.
+All companion Python scripts and Jupyter notebooks live in [`code/`](code/) and can either be run locally or launched directly in your browser with **zero installation** via [JupyterLite](https://olebo.github.io/Spectral-Methods/jupyterlite/).
 
 ### Jupyter Notebooks
 
@@ -125,9 +124,9 @@ jupyter lab code/
 ## Citation
 
 ```bibtex
-@book{bochmann2026spectral,
+@book{bochmann2026resolvent,
   author    = {Bochmann, Olaf},
-  title     = {Spectral Methods in Complex Systems: From Mathematical Foundations and Resolvent Geometry to Dynamical Networks and High-Impact Applications},
+  title     = {Resolvent Geometry of Complex Systems: From Spectral Theory and Operator Methods to Dynamical Networks and Scientific Applications},
   publisher = {Academic Publisher},
   year      = {2026},
   note      = {Companion code and sample excerpts at \url{https://github.com/OleBo/Spectral-Methods}}
