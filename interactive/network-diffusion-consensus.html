@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive introduction to network diffusion, graph Laplacians, consensus, spectral gaps and the resolvent.">
+<title>Network Diffusion and Consensus — Interactive Learning Sheet | Resolvent Geometry of Complex Systems</title>
+<link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] },
+  chtml: { scale: 1.0 }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root {
+  --accent:#244b70; --accent-dark:#183650; --soft-blue:#edf3f8;
+  --soft-grey:#f4f5f6; --line:#d8dee5; --muted:#596675;
+  --good:#24633d; --bad:#9b3434; --node:#244b70;
+}
+body {line-height:1.65}
+header {padding-bottom:1.4rem}
+header h1 {margin-bottom:.35rem}
+header .subtitle {color:var(--muted);margin-top:0}
+main {max-width:960px}
+h2,h3 {color:var(--accent-dark)}
+h2 {margin-top:2.2rem}
+h3 {margin-top:1.5rem}
+a {color:var(--accent)}
+.eyebrow {color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.76rem;font-weight:700;margin-bottom:.3rem}
+.lead {font-size:1.08rem}
+.math-panel {background:var(--soft-grey);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:1rem 1.2rem;margin:1rem 0;overflow-x:auto}
+.definition {background:var(--soft-blue);border:1px solid #d5e1ec;border-radius:8px;padding:1rem 1.25rem;margin:1.2rem 0}
+.definition strong {color:var(--accent-dark)}
+.tabs {display:flex;flex-wrap:wrap;gap:.45rem;border-bottom:1px solid var(--line);padding-bottom:.75rem;margin:1.5rem 0 1rem}
+.tabs button,.action-button {border:1px solid #b8c5d1;background:white;color:var(--accent-dark);border-radius:5px;padding:.48rem .85rem;font:inherit;font-size:.94rem;cursor:pointer}
+.tabs button[aria-selected="true"],.action-button.primary {background:var(--accent);border-color:var(--accent);color:white}
+.tabs button:focus-visible,.action-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid #9bbbd8;outline-offset:2px}
+.tab-panel {padding:.2rem 0 .5rem}
+.tab-panel[hidden] {display:none}
+.interactive-box {border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1.2rem 0;background:#fff}
+.interactive-box h3 {margin-top:0}
+.control-row {display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin:.7rem 0}
+.control-row label {margin:0}
+.control-row input[type=range] {flex:1;min-width:150px}
+.control-row select {max-width:100%;width:auto}
+.result {padding:.8rem 1rem;border-radius:6px;background:var(--soft-grey);margin-top:.8rem;min-height:2.6rem}
+.result.good {border-left:4px solid var(--good)}
+.result.bad {border-left:4px solid var(--bad)}
+.small-note {color:var(--muted);font-size:.92rem}
+.tag {display:inline-block;font-size:.76rem;font-weight:700;letter-spacing:.03em;color:var(--accent-dark);background:var(--soft-blue);border-radius:3px;padding:.12rem .4rem}
+.two-col {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.card {border:1px solid var(--line);border-radius:7px;padding:.9rem 1rem;background:#fff}
+.card h3 {margin-top:.2rem;font-size:1.08rem}
+.graph-wrap {border:1px solid var(--line);border-radius:7px;background:#fbfcfd;padding:.4rem;overflow:hidden}
+#network-svg {width:100%;height:auto;display:block;max-height:340px}
+.edge {stroke:#8b9aaa;stroke-linecap:round}
+.node-circle {stroke:#fff;stroke-width:2.5}
+.node-label {font:600 13px system-ui,sans-serif;fill:#183650;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.legend {display:flex;align-items:center;gap:.5rem;font-size:.86rem;color:var(--muted);margin-top:.5rem}
+.legend-bar {height:10px;flex:1;border-radius:5px;background:linear-gradient(90deg,#3267a8,#f5f5f5,#c75b4b)}
+.metric-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.8rem 0}
+.metric {background:var(--soft-grey);border-radius:6px;padding:.65rem .75rem}
+.metric strong {display:block;color:var(--accent-dark);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.metric span {font-size:.82rem;color:var(--muted)}
+table {font-size:.94rem}
+td,th {padding:.45rem .6rem}
+.mode-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.mode-item {border:1px solid var(--line);border-radius:6px;padding:.55rem .7rem}
+.mode-item strong {color:var(--accent-dark)}
+.progress-track {height:9px;background:#e8edf1;border-radius:6px;overflow:hidden}
+.progress-fill {height:100%;background:var(--accent);width:0}
+.footer-note {border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem}
+.back-link {font-size:.92rem}
+@media(max-width:680px) {
+ .two-col,.metric-grid,.mode-list {grid-template-columns:1fr}
+ .tabs button {flex:1 1 auto}
+ .math-panel,.definition {padding:.8rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .tab-panel {animation:fade-in .16s ease-out}
+ @keyframes fade-in {from{opacity:.65}to{opacity:1}}
+}
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">Interactive learning sheet · Chapter 1 · Miniature I</p>
+  <h1>Network Diffusion and Consensus</h1>
+  <p class="subtitle">From graph structure to collective behaviour — and from eigenvalues to the resolvent</p>
+  <p><strong>Resolvent Geometry of Complex Systems</strong> · Companion material</p>
+</header>
+<main>
+<p class="back-link"><a href="../index.html">← Back to the book companion website</a></p>
+
+<section>
+  <p class="lead">How can local interactions produce global agreement? A network gives us the architecture of interaction; its graph Laplacian tells us how differences spread and disappear.</p>
+  <div class="definition"><strong>Guiding idea.</strong> In a connected undirected network, diffusion smooths differences between neighbouring nodes. The slowest non-constant eigenmode determines how quickly consensus is approached. The resolvent provides a complementary view of the same operator.</div>
+</section>
+
+<nav class="tabs" role="tablist" aria-label="Network diffusion topics">
+<button type="button" role="tab" id="tab-idea" aria-controls="panel-idea" aria-selected="true">Big idea</button>
+<button type="button" role="tab" id="tab-graph" aria-controls="panel-graph" aria-selected="false" tabindex="-1">Build a network</button>
+<button type="button" role="tab" id="tab-diffusion" aria-controls="panel-diffusion" aria-selected="false" tabindex="-1">Watch diffusion</button>
+<button type="button" role="tab" id="tab-spectrum" aria-controls="panel-spectrum" aria-selected="false" tabindex="-1">Eigenmodes</button>
+<button type="button" role="tab" id="tab-resolvent" aria-controls="panel-resolvent" aria-selected="false" tabindex="-1">The resolvent</button>
+<button type="button" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" tabindex="-1">Check yourself</button>
+</nav>
+
+<section id="panel-idea" class="tab-panel" role="tabpanel" aria-labelledby="tab-idea">
+<h2>1. The central phenomenon: local averaging creates global order</h2>
+<p>Imagine that each node of a network holds a number: a temperature, an opinion, a concentration, or a local estimate. At every instant, each node adjusts its value in response to its neighbours. In a simple diffusion model, strongly connected neighbours influence one another more strongly.</p>
+<div class="two-col">
+ <article class="card"><span class="tag">Local rule</span><h3>Differences drive change</h3><p>A node tends to move towards the values of its neighbours. Large differences across heavily weighted edges produce stronger exchange.</p></article>
+ <article class="card"><span class="tag">Global consequence</span><h3>Consensus</h3><p>On a connected undirected network, all node values approach the same number: the initial average.</p></article>
+</div>
+<h3>The model in one equation</h3>
+<div class="math-panel">\[\dot{x}(t)=-Lx(t),\qquad x(0)=x_0.\]</div>
+<p>Here \(x(t)\in\mathbb R^n\) collects the node values and \(L\) is the graph Laplacian. The solution is</p>
+<div class="math-panel">\[x(t)=e^{-tL}x_0.\]</div>
+<p>The matrix exponential is the evolution operator: it tells us how every initial state changes over time.</p>
+<div class="definition"><strong>What to look for.</strong> The graph determines \(L\). The spectrum of \(L\) determines the decay rates of its modes. The resolvent \((zI+L)^{-1}\) describes how the system responds at a complex parameter \(z\).</div>
+</section>
+
+<section id="panel-graph" class="tab-panel" role="tabpanel" aria-labelledby="tab-graph" hidden>
+<h2>2. Build a network and inspect its Laplacian</h2>
+<p>We use six nodes and undirected weighted edges. The weight \(w_{ij}=w_{ji}\) measures the strength of the connection between nodes \(i\) and \(j\). There are no self-loops.</p>
+<div class="interactive-box">
+<h3>Choose a network</h3>
+<div class="control-row">
+<label for="graph-choice"><strong>Topology</strong></label>
+<select id="graph-choice">
+<option value="path">Path</option>
+<option value="cycle">Cycle</option>
+<option value="clusters" selected>Two clusters with a weak bridge</option>
+<option value="split">Two disconnected clusters</option>
+</select>
+</div>
+<div class="control-row">
+<label for="weight-slider"><strong>Ordinary edge weight</strong></label>
+<input id="weight-slider" type="range" min="0.2" max="2" step="0.1" value="1">
+<output id="weight-value">1.0</output>
+</div>
+<div class="control-row" id="bridge-control">
+<label for="bridge-slider"><strong>Bridge weight</strong></label>
+<input id="bridge-slider" type="range" min="0.02" max="1" step="0.02" value="0.15">
+<output id="bridge-value">0.15</output>
+</div>
+<div class="graph-wrap"><svg id="network-svg" viewBox="0 0 600 270" role="img" aria-label="Six-node undirected network"></svg></div>
+<div class="legend"><span>lower value</span><span class="legend-bar"></span><span>higher value</span></div>
+<div class="metric-grid">
+ <div class="metric"><strong id="metric-nodes">6</strong><span>Nodes</span></div>
+ <div class="metric"><strong id="metric-edges">—</strong><span>Edges</span></div>
+ <div class="metric"><strong id="metric-components">—</strong><span>Connected components</span></div>
+</div>
+</div>
+<h3>From adjacency matrix to Laplacian</h3>
+<p>The weighted adjacency matrix \(W\) records the connections. The degree matrix \(D\) is diagonal, with \(d_i=\sum_jw_{ij}\). The (combinatorial) graph Laplacian is</p>
+<div class="math-panel">\[L=D-W.\]</div>
+<p>For an undirected graph, \(L\) is real symmetric. Its quadratic form is</p>
+<div class="math-panel">\[x^\top Lx=\frac12\sum_{i,j}w_{ij}(x_i-x_j)^2\geq0.\]</div>
+<p>So \(L\) is positive semidefinite. The expression is a weighted measure of disagreement across the edges: it vanishes precisely when neighbouring nodes have equal values.</p>
+<div class="interactive-box">
+<h3>Inspect the Laplacian matrix</h3>
+<p class="small-note">Entries update when you change the network or edge weights.</p>
+<div id="laplacian-display" class="math-panel" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="panel-diffusion" class="tab-panel" role="tabpanel" aria-labelledby="tab-diffusion" hidden>
+<h2>3. Watch diffusion approach equilibrium</h2>
+<p>Start with one node at value \(1\) and all other nodes at \(0\). The initial average is therefore \(1/6\). Use the time control to see how this initial imbalance is smoothed out.</p>
+<div class="interactive-box">
+<h3>Diffusion experiment</h3>
+<div class="control-row">
+<label for="time-slider"><strong>Time \(t\)</strong></label>
+<input id="time-slider" type="range" min="0" max="8" step="0.02" value="0">
+<output id="time-value">0.00</output>
+</div>
+<div class="control-row">
+<button type="button" class="action-button primary" id="play-button">▶ Play</button>
+<button type="button" class="action-button" id="reset-button">Reset</button>
+</div>
+<div class="graph-wrap"><svg id="diffusion-svg" viewBox="0 0 600 270" role="img" aria-label="Network node values during diffusion"></svg></div>
+<div class="metric-grid">
+ <div class="metric"><strong id="mean-value">0.1667</strong><span>Initial mean</span></div>
+ <div class="metric"><strong id="disagreement-value">—</strong><span>Disagreement norm</span></div>
+ <div class="metric"><strong id="bound-value">—</strong><span id="bound-label">Exponential upper bound</span></div>
+</div>
+<div class="result" id="diffusion-message" aria-live="polite">At \(t=0\), the initial state has not yet changed.</div>
+</div>
+<h3>Why is the mean conserved?</h3>
+<p>Every row sum of \(L\) is zero, so \(L\mathbf1=0\). Consequently,</p>
+<div class="math-panel">\[\frac{d}{dt}\mathbf1^\top x(t)=-\mathbf1^\top Lx(t)=0.\]</div>
+<p>The total sum, and hence the average, stays constant. If the graph is connected, the only equilibrium states are constant vectors \(c\mathbf1\). Conservation of the mean fixes the value of \(c\).</p>
+<div class="definition"><strong>Connected graph.</strong> All nodes eventually approach the common value \(\bar x=\frac1n\mathbf1^\top x_0\).</div>
+<p id="disconnected-note" class="small-note" hidden>For the disconnected network, global consensus does not occur in general. Each connected component approaches its own initial average.</p>
+</section>
+
+<section id="panel-spectrum" class="tab-panel" role="tabpanel" aria-labelledby="tab-spectrum" hidden>
+<h2>4. Eigenvalues describe the decay rates</h2>
+<p>Because \(L\) is real symmetric and positive semidefinite, it has an orthonormal eigenbasis \(u_1,\ldots,u_n\), with</p>
+<div class="math-panel">\[0=\lambda_1\leq\lambda_2\leq\cdots\leq\lambda_n,\qquad Lu_k=\lambda_ku_k.\]</div>
+<p>For a connected graph, \(\lambda_1=0\) is simple and \(u_1=\mathbf1/\sqrt n\). Expanding the initial state in this basis gives</p>
+<div class="math-panel">\[x(t)=\bar x\mathbf1+\sum_{k=2}^n e^{-\lambda_kt}\langle x_0,u_k\rangle u_k.\]</div>
+<p>Each eigenmode decays exponentially. The constant mode does not decay; it carries the conserved average. Among the remaining modes, the one with the smallest eigenvalue decays most slowly.</p>
+<div class="interactive-box">
+<h3>The spectral gap and relaxation time</h3>
+<div class="metric-grid">
+ <div class="metric"><strong id="lambda2-value">—</strong><span>Second eigenvalue \(\lambda_2\)</span></div>
+ <div class="metric"><strong id="tau-value">—</strong><span>Relaxation time \(1/\lambda_2\)</span></div>
+ <div class="metric"><strong id="lambda-max-value">—</strong><span>Largest eigenvalue</span></div>
+</div>
+<p id="gap-explanation" class="result" aria-live="polite"></p>
+<h3>Eigenvalue spectrum</h3>
+<div id="eigenvalue-list" class="mode-list"></div>
+</div>
+<h3>What does the Fiedler vector tell us?</h3>
+<p>For a connected graph, an eigenvector associated with \(\lambda_2\) is called a <em>Fiedler vector</em>. Its entries indicate a slow direction of variation across the network. Nodes with similar signs or values often form groups that are weakly connected to one another.</p>
+<p>Thresholding the Fiedler vector can produce a spectral partition of the graph. This is a relaxation of a combinatorial graph-cut problem, not automatically the optimal cut.</p>
+<div class="definition"><strong>Key interpretation.</strong> A small positive \(\lambda_2\) means that some disagreement pattern decays slowly. A larger \(\lambda_2\) means faster asymptotic relaxation.</div>
+</section>
+
+<section id="panel-resolvent" class="tab-panel" role="tabpanel" aria-labelledby="tab-resolvent" hidden>
+<h2>5. The resolvent: looking at the same operator from another angle</h2>
+<p>Write the generator of the dynamics as \(A=-L\). Its resolvent is</p>
+<div class="math-panel">\[R(z,A)=(zI-A)^{-1}=(zI+L)^{-1},\]</div>
+<p>whenever the inverse exists. Using the orthonormal eigenbasis of \(L\),</p>
+<div class="math-panel">\[R(z,A)=\sum_{k=1}^n\frac{1}{z+\lambda_k}\,u_ku_k^\top.\]</div>
+<p>The eigenvalue \(\lambda_1=0\) creates a pole at \(z=0\). This is not a defect: it reflects the persistent consensus mode of the diffusion.</p>
+<div class="interactive-box">
+<h3>Remove the consensus mode</h3>
+<p>For a connected graph, define the orthogonal projection onto the disagreement subspace by</p>
+<div class="math-panel">\[Q=I-\frac1n\mathbf1\mathbf1^\top.\]</div>
+<p>On this subspace, the zero mode is removed. Move \(z\) along the nonnegative real axis and inspect the norm of the projected resolvent.</p>
+<div class="control-row">
+<label for="z-slider"><strong>Resolvent parameter \(z\)</strong></label>
+<input id="z-slider" type="range" min="0" max="3" step="0.02" value="0">
+<output id="z-value">0.00</output>
+</div>
+<div class="metric-grid">
+ <div class="metric"><strong id="resolvent-norm">—</strong><span>\(\|QR(z,A)Q\|_2\)</span></div>
+ <div class="metric"><strong id="resolvent-zero">—</strong><span>Value at \(z=0\)</span></div>
+ <div class="metric"><strong id="resolvent-prediction">—</strong><span id="resolvent-prediction-label">\(1/(z+\lambda_2)\)</span></div>
+</div>
+<div id="resolvent-message" class="result" aria-live="polite"></div>
+</div>
+<p>For a connected graph, the projected resolvent is regular at zero and</p>
+<div class="math-panel">\[\|QR(0,A)Q\|_2=\frac1{\lambda_2}.\]</div>
+<p>Thus the same spectral gap that controls the slowest decay also determines the size of the projected resolvent at zero. The resolvent gives a frequency- or parameter-dependent view of the operator, while the semigroup \(e^{-tL}\) describes its time evolution.</p>
+<div class="definition"><strong>Important distinction.</strong> The projection \(Q\) above removes only the global constant mode. If the graph is disconnected, the kernel of \(L\) has dimension greater than one; the full kernel must be projected out to obtain a regular inverse at zero.</div>
+</section>
+
+<section id="panel-check" class="tab-panel" role="tabpanel" aria-labelledby="tab-check" hidden>
+<h2>6. Check your understanding</h2>
+<div class="interactive-box">
+<h3>Question 1 · The graph Laplacian</h3>
+<p>For an undirected weighted graph, what does \(x^\top Lx\) measure?</p>
+<div class="control-row" role="group" aria-label="Answer question one">
+<label><input type="radio" name="q1" value="a"> The sum of all node values</label>
+<label><input type="radio" name="q1" value="b"> Weighted disagreement across edges</label>
+<label><input type="radio" name="q1" value="c"> The number of connected components</label>
+</div>
+<button type="button" class="action-button" data-check="q1">Check answer</button>
+<div class="result" id="q1-result" hidden></div>
+</div>
+<div class="interactive-box">
+<h3>Question 2 · Consensus</h3>
+<p>For the diffusion equation \(\dot x=-Lx\), which condition guarantees convergence to one common value for every initial condition?</p>
+<div class="control-row" role="group" aria-label="Answer question two">
+<label><input type="radio" name="q2" value="a"> The graph is connected</label>
+<label><input type="radio" name="q2" value="b"> Every node has the same degree</label>
+<label><input type="radio" name="q2" value="c"> The graph contains a cycle</label>
+</div>
+<button type="button" class="action-button" data-check="q2">Check answer</button>
+<div class="result" id="q2-result" hidden></div>
+</div>
+<div class="interactive-box">
+<h3>Question 3 · The spectral gap</h3>
+<p>What happens to the asymptotic relaxation time \(1/\lambda_2\) when the positive spectral gap becomes smaller?</p>
+<div class="control-row" role="group" aria-label="Answer question three">
+<label><input type="radio" name="q3" value="a"> It becomes shorter</label>
+<label><input type="radio" name="q3" value="b"> It becomes longer</label>
+<label><input type="radio" name="q3" value="c"> It stays unchanged</label>
+</div>
+<button type="button" class="action-button" data-check="q3">Check answer</button>
+<div class="result" id="q3-result" hidden></div>
+</div>
+<div class="interactive-box">
+<h3>Question 4 · The resolvent</h3>
+<p>Why does \(R(z,-L)=(zI+L)^{-1}\) have a pole at \(z=0\) for a connected graph?</p>
+<div class="control-row" role="group" aria-label="Answer question four">
+<label><input type="radio" name="q4" value="a"> Because \(L\) has a zero eigenvalue</label>
+<label><input type="radio" name="q4" value="b"> Because \(L\) has negative eigenvalues</label>
+<label><input type="radio" name="q4" value="c"> Because the graph is weighted</label>
+</div>
+<button type="button" class="action-button" data-check="q4">Check answer</button>
+<div class="result" id="q4-result" hidden></div>
+</div>
+</section>
+
+<section>
+<h2>Quick recap</h2>
+<ul>
+<li>The graph Laplacian \(L=D-W\) encodes the weighted network structure.</li>
+<li>\(x^\top Lx\) measures disagreement across edges and proves \(L\) is positive semidefinite.</li>
+<li>Diffusion follows \(\dot x=-Lx\); the mean is conserved.</li>
+<li>A connected graph converges to global consensus. The multiplicity of the zero eigenvalue counts connected components.</li>
+<li>The spectral gap \(\lambda_2\) controls the slowest decay, while the projected resolvent at zero has norm \(1/\lambda_2\).</li>
+</ul>
+<div class="definition"><strong>Take-away.</strong> The graph, the Laplacian spectrum, the diffusion semigroup and the resolvent are not separate stories. They are complementary descriptions of one underlying linear operator.</div>
+</section>
+
+<section class="footer-note">
+<p class="small-note">Companion material for <em>Resolvent Geometry of Complex Systems</em>, Chapter 1, Miniature I. Mathematical notation is rendered with MathJax. The network calculations and visualizations run locally in your browser; Simple.css and MathJax are loaded from external CDNs.</p>
+<p><a href="../index.html">← Return to the book companion website</a></p>
+</section>
+</main>
+<footer><p>© 2026 Olaf Bochmann · <a href="https://github.com/OleBo/Spectral-Methods">GitHub repository</a></p></footer>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const positions = {
+ path:[[65,135],[159,135],[253,135],[347,135],[441,135],[535,135]],
+ cycle:[[300,35],[445,82],[445,188],[300,235],[155,188],[155,82]],
+ clusters:[[115,82],[185,165],[255,82],[345,82],[415,165],[485,82]],
+ split:[[115,82],[185,165],[255,82],[345,82],[415,165],[485,82]]
+};
+let state = {edges:[],L:[],eig:[],components:[],x0:[1,0,0,0,0,0],time:0,playing:false,timer:null};
+const n=6;
+function edge(a,b,w){return {a,b,w};}
+function makeEdges(){
+ const type=$("graph-choice").value, w=+$("weight-slider").value, bridge=+$("bridge-slider").value;
+ let e=[];
+ if(type==="path") e=[0,1,2,3,4].map(i=>edge(i,i+1,w));
+ if(type==="cycle") {e=[0,1,2,3,4].map(i=>edge(i,i+1,w));e.push(edge(5,0,w));}
+ if(type==="clusters"||type==="split"){
+   e=[edge(0,1,w),edge(1,2,w),edge(2,0,w),edge(3,4,w),edge(4,5,w),edge(5,3,w)];
+   if(type==="clusters") e.push(edge(2,3,bridge*w));
+ }
+ return e;
+}
+function buildL(edges){
+ const L=Array.from({length:n},()=>Array(n).fill(0));
+ edges.forEach(({a,b,w})=>{L[a][a]+=w;L[b][b]+=w;L[a][b]-=w;L[b][a]-=w;});
+ return L;
+}
+// Jacobi diagonalization for a real symmetric matrix.
+function jacobi(input){
+ const A=input.map(r=>r.slice()), V=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0));
+ for(let iter=0;iter<100*n*n;iter++){
+   let p=0,q=1,max=Math.abs(A[p][q]);
+   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.abs(A[i][j])>max){max=Math.abs(A[i][j]);p=i;q=j;}
+   if(max<1e-12)break;
+   const tau=(A[q][q]-A[p][p])/(2*A[p][q]);
+   const t=(tau>=0?1:-1)/(Math.abs(tau)+Math.sqrt(1+tau*tau));
+   const c=1/Math.sqrt(1+t*t),s=t*c;
+   const app=A[p][p],aqq=A[q][q],apq=A[p][q];
+   A[p][p]=app-t*apq;A[q][q]=aqq+t*apq;A[p][q]=A[q][p]=0;
+   for(let k=0;k<n;k++)if(k!==p&&k!==q){
+     const akp=A[k][p],akq=A[k][q];
+     A[k][p]=A[p][k]=c*akp-s*akq;
+     A[k][q]=A[q][k]=s*akp+c*akq;
+   }
+   for(let k=0;k<n;k++){
+     const vkp=V[k][p],vkq=V[k][q];
+     V[k][p]=c*vkp-s*vkq;V[k][q]=s*vkp+c*vkq;
+   }
+ }
+ const order=Array.from({length:n},(_,i)=>i).sort((a,b)=>A[a][a]-A[b][b]);
+ return order.map(j=>({lambda:Math.abs(A[j][j])<1e-10?0:A[j][j],u:V.map(row=>row[j])}));
+}
+function components(edges){
+ const adj=Array.from({length:n},()=>[]);
+ edges.forEach(e=>{adj[e.a].push(e.b);adj[e.b].push(e.a);});
+ const seen=Array(n).fill(false),groups=[];
+ for(let i=0;i<n;i++)if(!seen[i]){
+   const stack=[i],g=[];seen[i]=true;
+   while(stack.length){const v=stack.pop();g.push(v);adj[v].forEach(u=>{if(!seen[u]){seen[u]=true;stack.push(u);}});}
+   groups.push(g);
+ }
+ return groups;
+}
+function updateModel(){
+ stop();
+ state.edges=makeEdges();state.L=buildL(state.edges);state.eig=jacobi(state.L);state.components=components(state.edges);
+ state.time=0;$("time-slider").value=0;
+ $("weight-value").textContent=(+$("weight-slider").value).toFixed(1);
+ $("bridge-value").textContent=(+$("bridge-slider").value).toFixed(2);
+ $("bridge-control").hidden=$("graph-choice").value!=="clusters";
+ $("metric-edges").textContent=state.edges.length;
+ $("metric-components").textContent=state.components.length;
+ $("disconnected-note").hidden=state.components.length===1;
+ renderGraph("network-svg",state.x0);
+ renderL();
+ renderDiffusion();
+ renderSpectrum();
+ renderResolvent();
+}
+function renderGraph(id,values){
+ const svg=$(id),pos=positions[$("graph-choice").value];
+ const maxv=Math.max(0.25,...values.map(Math.abs));
+ const color=v=>{
+   const t=Math.max(-1,Math.min(1,v/maxv));
+   if(t<0){const a=Math.round(245+(50-245)*(-t));return `rgb(${a},${a+8},${Math.min(255,a+20)})`;}
+   const a=Math.round(245+(190-245)*t),b=Math.round(245+(75-245)*t),c=Math.round(245+(65-245)*t);
+   return `rgb(${a},${b},${c})`;
+ };
+ let s="";
+ state.edges.forEach(e=>{
+   const [x1,y1]=pos[e.a],[x2,y2]=pos[e.b];
+   s+=`<line class="edge" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${1.5+2.5*e.w/2}"/>`;
+ });
+ pos.forEach(([x,y],i)=>{
+   s+=`<circle class="node-circle" cx="${x}" cy="${y}" r="22" fill="${color(values[i])}"/><text class="node-label" x="${x}" y="${y}">${i+1}</text>`;
+ });
+ svg.innerHTML=s;
+}
+function renderL(){
+ const rows=state.L.map(row=>row.map(v=>Math.abs(v)<1e-9?"0":v.toFixed(2)));
+ let body=rows.map(r=>r.map(v=>`<td>${v}</td>`).join("")).map(r=>`<tr>${r}</tr>`).join("");
+ $("laplacian-display").innerHTML=`<div style="overflow-x:auto"><table style="margin:0"><tbody>${body}</tbody></table></div>`;
+}
+function evolve(t){
+ const x=Array(n).fill(0);
+ state.eig.forEach(({lambda,u})=>{
+   const coeff=u.reduce((sum,v,i)=>sum+v*state.x0[i],0)*Math.exp(-lambda*t);
+   u.forEach((v,i)=>x[i]+=coeff*v);
+ });
+ return x;
+}
+function norm(v){return Math.sqrt(v.reduce((s,x)=>s+x*x,0));}
+function renderDiffusion(){
+ const t=+$("time-slider").value;state.time=t;
+ const x=evolve(t),mean=state.x0.reduce((a,b)=>a+b,0)/n;
+ const d=x.map(v=>v-mean),dis=norm(d);
+ const positive=state.eig.map(e=>e.lambda).filter(v=>v>1e-9);
+ const gap=state.components.length===1?positive[0]:0;
+ const initial=norm(state.x0.map(v=>v-mean));
+ const bound=gap>0?Math.exp(-gap*t)*initial:initial;
+ $("bound-label").textContent=gap>0?"Exponential upper bound":"Contraction bound";
+ $("time-value").textContent=t.toFixed(2);
+ $("mean-value").textContent=mean.toFixed(4);
+ $("disagreement-value").textContent=dis.toFixed(4);
+ $("bound-value").textContent=bound.toFixed(4);
+ renderGraph("diffusion-svg",x);
+ if(state.components.length===1){
+   $("diffusion-message").textContent=`The node values approach the conserved mean ${mean.toFixed(4)}. The disagreement norm decreases over time.`;
+ }else{
+   const means=state.components.map(g=>(g.reduce((s,i)=>s+state.x0[i],0)/g.length).toFixed(3));
+   $("diffusion-message").textContent=`The graph has ${state.components.length} components. Each component approaches its own initial mean (${means.join(" and ")}); global consensus is not guaranteed.`;
+ }
+}
+function renderSpectrum(){
+ const vals=state.eig.map(e=>e.lambda),positive=vals.filter(v=>v>1e-9);
+ const lambda2=state.components.length===1?vals[1]:0;
+ $("lambda2-value").textContent=lambda2.toFixed(4);
+ $("tau-value").textContent=lambda2>0?(1/lambda2).toFixed(3):"∞";
+ $("lambda-max-value").textContent=vals[n-1].toFixed(4);
+ $("gap-explanation").textContent=state.components.length===1
+ ? `Connected network: the zero eigenvalue is simple. The spectral gap is λ₂ = ${lambda2.toFixed(4)}, so the asymptotic relaxation time is approximately ${ (1/lambda2).toFixed(3)} time units.`
+ : `Disconnected network: zero has multiplicity ${state.components.length}. Thus λ₂ = 0 and there is no global-consensus spectral gap. The smallest positive eigenvalue is ${positive[0].toFixed(4)} and controls decay within the components.`;
+ $("eigenvalue-list").innerHTML=vals.map((v,i)=>`<div class="mode-item"><strong>λ${i+1} = ${v.toFixed(4)}</strong><br><span class="small-note">${v<1e-9?"zero mode":(i===1&&state.components.length===1?"Fiedler mode":"decaying mode")}</span></div>`).join("");
+}
+function renderResolvent(){
+ const z=+$("z-slider").value;
+ $("z-value").textContent=z.toFixed(2);
+ const vals=state.eig.map(e=>e.lambda),positive=vals.filter(v=>v>1e-9);
+ const gap=state.components.length===1?vals[1]:positive[0];
+ const pred=1/(z+gap);
+ $("zero-norm-label").textContent=state.components.length===1?"Norm at z = 0":"Norm at z = 0 (full kernel removed)";
+ $("resolvent-prediction-label").textContent=state.components.length===1?"1/(z + λ₂)":"1/(z + λ₊), full kernel removed";
+ $("resolvent-prediction").textContent=pred.toFixed(4);
+ $("resolvent-zero").textContent=(1/gap).toFixed(4);
+ if(state.components.length===1){
+   $("resolvent-norm").textContent=pred.toFixed(4);
+   $("resolvent-message").textContent=`For real z ≥ 0, the norm on the disagreement subspace is 1/(z + λ₂) = ${pred.toFixed(4)}. At z = 0 it equals 1/λ₂.`;
+ }else{
+   $("resolvent-norm").textContent=z===0?"∞ (pole)":(1/z).toFixed(4);
+   $("resolvent-message").textContent=z===0
+    ? "The global-mean projection Q removes only one zero mode. This graph has a larger kernel, so Q R(z,A) Q still has a pole at z = 0. The displayed comparison 1/λ₊ uses the smallest positive eigenvalue and applies only after projecting out the entire kernel."
+    : `For z > 0, Q R(z,A) Q still contains component-constant zero modes orthogonal to the global constant. Its norm is therefore 1/z = ${(1/z).toFixed(4)}. The comparison 1/(z + λ₊) = ${pred.toFixed(4)} applies only after projecting out the entire kernel.`;
+ }
+}
+function stop(){if(state.timer){clearInterval(state.timer);state.timer=null;}state.playing=false;if($("play-button"))$("play-button").textContent="▶ Play";}
+function play(){
+ if(state.playing){stop();return;}
+ state.playing=true;$("play-button").textContent="Ⅱ Pause";
+ state.timer=setInterval(()=>{
+   let t=+$("time-slider").value+0.04;
+   if(t>=8){t=8;stop();}
+   $("time-slider").value=t;renderDiffusion();
+ },35);
+}
+$("graph-choice").addEventListener("change",updateModel);
+$("weight-slider").addEventListener("input",updateModel);
+$("bridge-slider").addEventListener("input",updateModel);
+$("time-slider").addEventListener("input",()=>{stop();renderDiffusion();});
+$("play-button").addEventListener("click",play);
+$("reset-button").addEventListener("click",()=>{stop();$("time-slider").value=0;renderDiffusion();});
+$("z-slider").addEventListener("input",renderResolvent);
+
+const tabs=Array.from(document.querySelectorAll('[role=tab]')),panels=Array.from(document.querySelectorAll('[role=tabpanel]'));
+function activate(tab,focus){
+ tabs.forEach(t=>{const on=t===tab;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;});
+ panels.forEach(p=>p.hidden=p.id!==tab.getAttribute("aria-controls"));
+ if(focus)tab.focus();
+ if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise();
+}
+tabs.forEach((tab,i)=>{
+ tab.addEventListener("click",()=>activate(tab,false));
+ tab.addEventListener("keydown",e=>{
+  let j=i;
+  if(e.key==="ArrowRight")j=(i+1)%tabs.length;
+  else if(e.key==="ArrowLeft")j=(i-1+tabs.length)%tabs.length;
+  else if(e.key==="Home")j=0;else if(e.key==="End")j=tabs.length-1;else return;
+  e.preventDefault();activate(tabs[j],true);
+ });
+});
+const answers={
+ q1:{correct:"b",good:"Correct. The Dirichlet form sums weighted squared differences across edges.",bad:"Not quite. It measures weighted disagreement across edges: one half of the sum of wᵢⱼ(xᵢ−xⱼ)²."},
+ q2:{correct:"a",good:"Correct. Connectedness makes the kernel of L one-dimensional, spanned by the constant vector.",bad:"Not quite. Global consensus for every initial state is equivalent to connectedness for this undirected diffusion model."},
+ q3:{correct:"b",good:"Correct. A smaller positive λ₂ means slower decay and therefore a longer relaxation time 1/λ₂.",bad:"Not quite. Since relaxation time is the reciprocal of the gap, reducing λ₂ makes relaxation slower."},
+ q4:{correct:"a",good:"Correct. Since L1=0, the operator zI+L is singular at z=0.",bad:"Not quite. The constant vector is in the kernel of L, so zero is an eigenvalue and creates a pole."}
+};
+document.querySelectorAll("[data-check]").forEach(btn=>btn.addEventListener("click",()=>{
+ const id=btn.dataset.check,selected=document.querySelector(`input[name="${id}"]:checked`),out=$(id+"-result");
+ out.hidden=false;out.className="result "+(selected?.value===answers[id].correct?"good":"bad");
+ out.textContent=selected?.value===answers[id].correct?answers[id].good:answers[id].bad;
+}));
+updateModel();
+})();
+</script>
+</body>
+</html>

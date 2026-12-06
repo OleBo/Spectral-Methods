@@ -73,6 +73,17 @@ The monograph comprises **14 chapters organized into 3 parts**, followed by **Ap
   - **Solutions to Selected Exercises:** Worked solutions for Chapters 4, 5, 6, 13, and 14
   - **References & Comprehensive Subject/Theorem Index**
 
+### Chapter 1 Interactive Learning Sheets
+
+These browser-based sheets provide interactive explorations related to the Chapter 1 miniatures:
+
+| Learning sheet | Short URL |
+| :--- | :--- |
+| [Network Diffusion and Consensus](interactive/network-diffusion-consensus.html) | [https://olebo.github.io/Spectral-Methods/s/consensus/](https://olebo.github.io/Spectral-Methods/s/consensus/) |
+| [Stability and Transient Amplification](interactive/transient-amplification.html) | [https://olebo.github.io/Spectral-Methods/s/transient/](https://olebo.github.io/Spectral-Methods/s/transient/) |
+| [Markov Chains and PageRank](interactive/markov-chains-pagerank.html) | [https://olebo.github.io/Spectral-Methods/s/pagerank/](https://olebo.github.io/Spectral-Methods/s/pagerank/) |
+| [The Spectral–Resolvent–Evolution Triad](interactive/spectral-resolvent-evolution.html) | [https://olebo.github.io/Spectral-Methods/s/triad/](https://olebo.github.io/Spectral-Methods/s/triad/) |
+
 ### Suggested Reading Pathways
 
 - **Graduate Course in Applied Spectral Theory:** Chapters 1–4, 7–11, and selected case studies from Chapter 14

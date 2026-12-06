@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="An interactive introduction to non-normal transient amplification, matrix exponentials, numerical abscissae, and resolvent geometry.">
+    <title>Stability and Transient Amplification — Interactive Learning Sheet | Resolvent Geometry of Complex Systems</title>
+
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
+
+    <script>
+    window.MathJax = {
+        tex: {
+            inlineMath: [['\\(', '\\)']],
+            displayMath: [['\\[', '\\]']]
+        },
+        options: {
+            skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        },
+        chtml: { scale: 1.0 }
+    };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        :root {
+            --accent: #244b70;
+            --accent-dark: #183650;
+            --soft-blue: #edf3f8;
+            --soft-grey: #f4f5f6;
+            --line: #d8dee5;
+            --muted: #596675;
+            --good: #24633d;
+            --bad: #9b3434;
+            --curve-a: #245c8a;
+            --curve-b: #b36a20;
+        }
+
+        body { line-height: 1.65; }
+        header { padding-bottom: 1.4rem; }
+        header h1 { margin-bottom: .35rem; }
+        header .subtitle { color: var(--muted); margin-top: 0; }
+        main { max-width: 960px; }
+        h2, h3 { color: var(--accent-dark); }
+        h2 { margin-top: 2.2rem; }
+        h3 { margin-top: 1.5rem; }
+        a { color: var(--accent); }
+        .eyebrow {
+            color: var(--muted); text-transform: uppercase; letter-spacing: .08em;
+            font-size: .76rem; font-weight: 700; margin-bottom: .3rem;
+        }
+        .lead { font-size: 1.08rem; }
+        .math-panel {
+            background: var(--soft-grey); border: 1px solid var(--line);
+            border-left: 4px solid var(--accent); border-radius: 6px;
+            padding: 1rem 1.2rem; margin: 1rem 0; overflow-x: auto;
+        }
+        .definition {
+            background: var(--soft-blue); border: 1px solid #d5e1ec;
+            border-radius: 8px; padding: 1rem 1.25rem; margin: 1.2rem 0;
+        }
+        .definition strong { color: var(--accent-dark); }
+        .tabs {
+            display: flex; flex-wrap: wrap; gap: .45rem;
+            border-bottom: 1px solid var(--line); padding-bottom: .75rem;
+            margin: 1.5rem 0 1rem;
+        }
+        .tabs button, .action-button {
+            border: 1px solid #b8c5d1; background: white; color: var(--accent-dark);
+            border-radius: 5px; padding: .48rem .85rem; font: inherit;
+            font-size: .94rem; cursor: pointer;
+        }
+        .tabs button[aria-selected="true"], .action-button.primary {
+            background: var(--accent); border-color: var(--accent); color: white;
+        }
+        .tabs button:focus-visible, .action-button:focus-visible,
+        a:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid #9bbbd8; outline-offset: 2px;
+        }
+        .tab-panel { padding: .2rem 0 .5rem; }
+        .tab-panel[hidden] { display: none; }
+        .interactive-box {
+            border: 1px solid var(--line); border-radius: 8px;
+            padding: 1rem 1.2rem; margin: 1.2rem 0; background: #fff;
+        }
+        .interactive-box h3 { margin-top: 0; }
+        .control-row {
+            display: grid; grid-template-columns: minmax(150px, 1fr) minmax(180px, 2fr) 4.5rem;
+            gap: .8rem; align-items: center; margin: .8rem 0;
+        }
+        .control-row label { margin: 0; font-weight: 650; }
+        .control-row input[type="range"] { width: 100%; margin: 0; }
+        .control-value { font-variant-numeric: tabular-nums; text-align: right; font-weight: 700; }
+        .result {
+            padding: .8rem 1rem; border-radius: 6px; background: var(--soft-grey);
+            margin-top: .8rem; min-height: 2.6rem;
+        }
+        .result.good { border-left: 4px solid var(--good); }
+        .result.bad { border-left: 4px solid var(--bad); }
+        .small-note { color: var(--muted); font-size: .92rem; }
+        .back-link { font-size: .92rem; }
+        .footer-note { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1rem; }
+        .two-col {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;
+        }
+        .metric-card {
+            border: 1px solid var(--line); border-radius: 7px;
+            padding: .8rem 1rem; background: white;
+        }
+        .metric-card .metric-label { color: var(--muted); font-size: .86rem; }
+        .metric-card .metric-value { font-size: 1.35rem; font-weight: 700; color: var(--accent-dark); font-variant-numeric: tabular-nums; }
+        .svg-wrap {
+            width: 100%; overflow-x: auto; border: 1px solid var(--line);
+            border-radius: 7px; background: #fff; margin: .8rem 0;
+        }
+        svg.chart { display: block; width: 100%; min-width: 300px; height: auto; }
+        .legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; color: var(--muted); }
+        .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+        .legend i { width: 1.2rem; height: 3px; display: inline-block; background: var(--curve-a); }
+        .legend i.operator { background: var(--curve-b); }
+        .question { border-top: 1px solid var(--line); margin-top: 1.3rem; padding-top: 1rem; }
+        .choice-list { display: grid; gap: .5rem; margin: .7rem 0; }
+        .choice-list label { display: flex; gap: .55rem; align-items: flex-start; font-weight: 400; }
+        .choice-list input { width: auto; margin-top: .35rem; }
+        .tag {
+            display: inline-block; font-size: .76rem; font-weight: 700;
+            letter-spacing: .03em; color: var(--accent-dark);
+            background: var(--soft-blue); border-radius: 3px; padding: .12rem .4rem;
+        }
+        .callout-caution { border-left: 4px solid #a4772a; background: #faf6ed; padding: .9rem 1.1rem; border-radius: 6px; }
+        .formula-small { font-size: .95rem; }
+        .status-inline { font-weight: 700; }
+        @media (max-width: 680px) {
+            .two-col { grid-template-columns: 1fr; }
+            .tabs button { flex: 1 1 auto; }
+            .math-panel, .definition { padding: .8rem; }
+            .control-row { grid-template-columns: 1fr 4rem; gap: .35rem .7rem; }
+            .control-row input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
+            .control-value { grid-column: 2; grid-row: 1; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .tab-panel { animation: fade-in .16s ease-out; }
+            @keyframes fade-in { from { opacity: .65; } to { opacity: 1; } }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <p class="eyebrow">Interactive learning sheet · Chapter 1 · Miniature II</p>
+    <h1>Stability and Transient Amplification</h1>
+    <p class="subtitle">Why a linearly stable system can exhibit substantial temporary growth</p>
+    <p><strong>Resolvent Geometry of Complex Systems</strong> · Companion material</p>
+</header>
+
+<main>
+    <p class="back-link"><a href="../index.html">← Back to the book companion website</a></p>
+
+    <section aria-labelledby="orientation">
+        <p class="lead" id="orientation">
+            Negative eigenvalues guarantee that every solution of a finite-dimensional,
+            time-invariant linear system decays asymptotically. They do not, by themselves,
+            guarantee that the solution decreases at every intermediate time.
+        </p>
+        <div class="definition">
+            <strong>Guiding idea.</strong> In a non-normal system, different modes need not
+            act independently in the Euclidean geometry of the state space. Their interaction
+            can produce transient amplification even though every eigenmode eventually decays.
+        </div>
+        <p>
+            We will study one two-dimensional example. Its eigenvalues never change, while
+            a single parameter controls how much transient growth is possible.
+        </p>
+    </section>
+
+    <section class="interactive-box" aria-labelledby="global-parameter-heading">
+        <h3 id="global-parameter-heading">Experiment: vary the non-normal coupling</h3>
+        <div class="control-row">
+            <label for="beta">Shear parameter \(\beta\)</label>
+            <input id="beta" type="range" min="0" max="12" step="0.5" value="6">
+            <output class="control-value" id="beta-value" for="beta">6.0</output>
+        </div>
+        <div class="two-col">
+            <div class="metric-card">
+                <div class="metric-label">Eigenvalues (unchanged)</div>
+                <div class="metric-value">\(-1,\ -2\)</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Numerical abscissa \(\omega(J_\beta)\)</div>
+                <div class="metric-value" id="global-omega">—</div>
+            </div>
+        </div>
+        <p class="small-note" id="global-status" aria-live="polite"></p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Transient amplification topics">
+        <button type="button" role="tab" id="tab-model" aria-controls="panel-model" aria-selected="true">1. The model</button>
+        <button type="button" role="tab" id="tab-evolution" aria-controls="panel-evolution" aria-selected="false" tabindex="-1">2. The evolution</button>
+        <button type="button" role="tab" id="tab-growth" aria-controls="panel-growth" aria-selected="false" tabindex="-1">3. Measuring growth</button>
+        <button type="button" role="tab" id="tab-resolvent" aria-controls="panel-resolvent" aria-selected="false" tabindex="-1">4. The resolvent</button>
+        <button type="button" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" tabindex="-1">5. Check & recap</button>
+    </nav>
+
+    <section id="panel-model" class="tab-panel" role="tabpanel" aria-labelledby="tab-model">
+        <h2>1. A stable but non-normal system</h2>
+        <p>
+            Consider the linear differential equation
+        </p>
+        <div class="math-panel">
+            \[
+            \dot y=J_\beta y,
+            \qquad
+            J_\beta=\begin{pmatrix}-1&\beta\\0&-2\end{pmatrix},
+            \qquad \beta\geq 0.
+            \]
+        </div>
+        <p>
+            The diagonal entries determine the eigenvalues, \(\lambda_1=-1\) and
+            \(\lambda_2=-2\). Both lie strictly in the left half-plane, so the origin
+            is asymptotically stable. But when \(\beta\ne0\), the matrix is not normal:
+            \(J_\beta J_\beta^*\ne J_\beta^*J_\beta\).
+        </p>
+        <div class="two-col">
+            <article class="metric-card">
+                <div class="metric-label">Asymptotic information</div>
+                <p><strong>Both eigenmodes decay.</strong></p>
+                <p class="small-note">The slow eigenvalue is \(-1\), so the long-time exponential decay rate is \(e^{-t}\).</p>
+            </article>
+            <article class="metric-card">
+                <div class="metric-label">What eigenvalues do not tell us</div>
+                <p><strong>Whether the norm grows temporarily.</strong></p>
+                <p class="small-note">That depends on the geometry of the operator and on the initial direction.</p>
+            </article>
+        </div>
+        <h3>Why is the matrix non-normal?</h3>
+        <p>
+            The off-diagonal coupling makes the two eigendirections non-orthogonal.
+            The eigenvectors can be chosen as
+            \[
+            v_1=\begin{pmatrix}1\\0\end{pmatrix},
+            \qquad
+            v_2=\begin{pmatrix}-\beta\\1\end{pmatrix}.
+            \]
+            Their angle becomes small as \(\beta\) grows. For sufficiently large \(\beta\), the two decaying modal contributions can
+            combine in a way that temporarily increases the Euclidean norm.
+        </p>
+        <div class="interactive-box">
+            <h3>Observe the eigendirections</h3>
+            <div class="svg-wrap">
+                <svg id="eigen-svg" class="chart" viewBox="0 0 640 280" role="img" aria-label="A diagram of the two eigenvector directions as beta changes"></svg>
+            </div>
+            <p class="small-note">The first eigenvector is horizontal. The second is proportional to \((-\beta,1)^T\); the drawing normalizes both arrows to the same length.</p>
+        </div>
+        <div class="definition">
+            <strong>Key distinction.</strong> Asymptotic stability is a statement about what happens
+            as \(t\to\infty\). Monotone decay is a stronger statement: it requires the norm
+            to decrease at every instant. Non-normal systems can separate these two behaviours.
+        </div>
+    </section>
+
+    <section id="panel-evolution" class="tab-panel" role="tabpanel" aria-labelledby="tab-evolution" hidden>
+        <h2>2. The matrix exponential reveals the transient</h2>
+        <p>
+            The solution is \(y(t)=e^{tJ_\beta}y(0)\). For this triangular matrix,
+            the exponential can be computed exactly:
+        </p>
+        <div class="math-panel">
+            \[
+            e^{tJ_\beta}=
+            \begin{pmatrix}
+            e^{-t}&\beta\bigl(e^{-t}-e^{-2t}\bigr)\\
+            0&e^{-2t}
+            \end{pmatrix}.
+            \]
+        </div>
+        <p>
+            Take the unit initial perturbation \(y(0)=e_2=(0,1)^T\). Its trajectory is
+        </p>
+        <div class="math-panel">
+            \[
+            y(t)=\begin{pmatrix}\beta(e^{-t}-e^{-2t})\\e^{-2t}\end{pmatrix}.
+            \]
+        </div>
+        <p>
+            The second component decays monotonically. The first component is generated
+            by the coupling: it first grows, reaches a maximum, and then decays.
+        </p>
+        <div class="interactive-box">
+            <h3>Follow one trajectory in state space</h3>
+            <div class="control-row">
+                <label for="time">Observation time \(t\)</label>
+                <input id="time" type="range" min="0" max="5" step="0.01" value="0.69">
+                <output class="control-value" id="time-value" for="time">0.69</output>
+            </div>
+            <div class="svg-wrap">
+                <svg id="phase-svg" class="chart" viewBox="0 0 640 390" role="img" aria-label="The trajectory from the initial state through the phase plane"></svg>
+            </div>
+            <div class="two-col">
+                <div class="metric-card">
+                    <div class="metric-label">Current state \(y(t)\)</div>
+                    <div class="metric-value" id="state-value">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Current amplification \(\|y(t)\|_2/\|y(0)\|_2\)</div>
+                    <div class="metric-value" id="state-gain">—</div>
+                </div>
+            </div>
+        </div>
+        <h3>A useful observation time</h3>
+        <p>
+            The coupling term \(e^{-t}-e^{-2t}\) reaches its maximum at
+            \(t_* = \ln 2\). At that time,
+        </p>
+        <div class="math-panel">
+            \[
+            y(\ln 2)=\frac14\begin{pmatrix}\beta\\1\end{pmatrix},
+            \qquad
+            \frac{\|y(\ln 2)\|_2}{\|y(0)\|_2}
+            =\frac{\sqrt{\beta^2+1}}{4}.
+            \]
+        </div>
+        <div class="result" id="half-time-result" aria-live="polite"></div>
+        <p class="small-note">
+            This is the amplification of the particular initial direction \(e_2\) at the
+            particular time \(t=\ln2\). It is not, in general, the maximum possible
+            amplification over all initial directions and all times.
+        </p>
+    </section>
+
+    <section id="panel-growth" class="tab-panel" role="tabpanel" aria-labelledby="tab-growth" hidden>
+        <h2>3. How should we measure growth?</h2>
+        <p>
+            There are two related but different questions. How does one chosen initial
+            perturbation evolve? And what is the largest amplification the evolution
+            operator can produce at a given time?
+        </p>
+        <div class="math-panel">
+            \[
+            G_{e_2}(t)=\|e^{tJ_\beta}e_2\|_2,
+            \qquad
+            G_{\max}(t)=\|e^{tJ_\beta}\|_2.
+            \]
+        </div>
+        <p>
+            The second quantity is the induced Euclidean operator norm. It maximizes
+            over all unit initial vectors, so \(G_{e_2}(t)\leq G_{\max}(t)\).
+        </p>
+        <div class="interactive-box">
+            <h3>Compare a fixed direction with the optimal direction</h3>
+            <div class="svg-wrap">
+                <svg id="growth-svg" class="chart" viewBox="0 0 640 360" role="img" aria-label="A graph comparing fixed-direction and maximum transient amplification over time"></svg>
+            </div>
+            <div class="legend">
+                <span><i></i> Fixed initial direction \(e_2\)</span>
+                <span><i class="operator"></i> Operator norm \(\|e^{tJ_\beta}\|_2\)</span>
+            </div>
+            <p class="small-note">The horizontal line at 1 marks the initial norm. A curve above it indicates amplification relative to the initial state.</p>
+        </div>
+        <h3>The numerical abscissa: an instantaneous test</h3>
+        <p>
+            For the Euclidean norm, its instantaneous growth is controlled by the
+            Hermitian part of the matrix:
+        </p>
+        <div class="math-panel">
+            \[
+            \omega(J_\beta)=\lambda_{\max}\!\left(\frac{J_\beta+J_\beta^*}{2}\right)
+            =\frac{-3+\sqrt{1+\beta^2}}{2}.
+            \]
+        </div>
+        <p>
+            If \(\omega(J_\beta)>0\), at least one initial direction has a positive
+            instantaneous rate of change of its Euclidean norm. For this example this
+            happens precisely when \(\beta>2\sqrt2\).
+        </p>
+        <div class="result" id="numerical-abscissa-result" aria-live="polite"></div>
+        <div class="callout-caution">
+            <strong>Do not confuse the two thresholds.</strong> The condition
+            \(\beta>2\sqrt2\) says that some direction initially grows. The chosen
+            initial vector \(e_2\) has amplification greater than one at \(t=\ln2\)
+            only when \(\beta>\sqrt{15}\). The optimal direction and the fixed direction
+            \(e_2\) need not coincide.
+        </div>
+        <h3>What does this teach us?</h3>
+        <ul>
+            <li>The eigenvalues determine asymptotic decay for this finite-dimensional linear system.</li>
+            <li>The numerical abscissa detects whether some direction can grow initially in the chosen norm.</li>
+            <li>The matrix exponential measures finite-time evolution and transient amplification.</li>
+        </ul>
+    </section>
+
+    <section id="panel-resolvent" class="tab-panel" role="tabpanel" aria-labelledby="tab-resolvent" hidden>
+        <h2>4. The resolvent connects forcing and amplification</h2>
+        <p>
+            The resolvent of \(J_\beta\) is
+        </p>
+        <div class="math-panel">
+            \[
+            R(z,J_\beta)=(zI-J_\beta)^{-1}
+            =\begin{pmatrix}
+            \dfrac{1}{z+1}&\dfrac{\beta}{(z+1)(z+2)}\\[5pt]
+            0&\dfrac{1}{z+2}
+            \end{pmatrix}.
+            \]
+        </div>
+        <p>
+            Its poles are still at \(-1\) and \(-2\). But away from the spectrum,
+            the norm of the resolvent can be much larger than the reciprocal distance
+            to the spectrum. This is one way non-normality becomes visible in the
+            complex plane.
+        </p>
+        <div class="interactive-box">
+            <h3>Explore the resolvent on the imaginary axis</h3>
+            <div class="control-row">
+                <label for="frequency">Frequency \(\varpi\)</label>
+                <input id="frequency" type="range" min="0" max="8" step="0.05" value="1">
+                <output class="control-value" id="frequency-value" for="frequency">1.00</output>
+            </div>
+            <div class="two-col">
+                <div class="metric-card">
+                    <div class="metric-label">Resolvent norm \(\|R(i\varpi,J_\beta)\|_2\)</div>
+                    <div class="metric-value" id="resolvent-norm">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Reciprocal spectral distance</div>
+                    <div class="metric-value" id="spectral-distance-bound">—</div>
+                </div>
+            </div>
+            <div class="result" id="resolvent-comparison" aria-live="polite"></div>
+        </div>
+        <p>
+            Since the eigenvalue closest to \(i\varpi\) is \(-1\),
+            \[
+            \frac{1}{\operatorname{dist}(i\varpi,\sigma(J_\beta))}
+            =\frac{1}{\sqrt{1+\varpi^2}}.
+            \]
+            For \(\beta=0\), the matrix is diagonal and normal, and the resolvent norm
+            equals this reciprocal distance. For \(\beta\ne0\), the off-diagonal entry
+            can make the resolvent norm strictly larger.
+        </p>
+        <div class="definition">
+            <strong>Physical interpretation.</strong> If a stable system is driven by a
+            harmonic input \(f e^{i\varpi t}\), its steady harmonic response is governed
+            by \(R(i\varpi,J_\beta)f\). A large resolvent norm therefore signals the
+            possibility of a large response to a forcing of that frequency.
+        </div>
+        <h3>From resolvent to evolution</h3>
+        <p>
+            For this exponentially stable matrix, the Laplace-transform identity holds
+            for \(\operatorname{Re}z>-1\):
+        </p>
+        <div class="math-panel">
+            \[
+            R(z,J_\beta)=\int_0^\infty e^{-zt}e^{tJ_\beta}\,dt.
+            \]
+        </div>
+        <p>
+            The resolvent and the matrix exponential are therefore not competing
+            descriptions. They are two views of the same dynamics: one in the complex
+            frequency variable, the other in time.
+        </p>
+    </section>
+
+    <section id="panel-check" class="tab-panel" role="tabpanel" aria-labelledby="tab-check" hidden>
+        <h2>5. Check your understanding</h2>
+        <div class="question">
+            <h3>Question 1 · What follows from the eigenvalues?</h3>
+            <p>
+                For \(J_\beta\), the eigenvalues are \(-1\) and \(-2\) for every
+                \(\beta\geq0\). Which conclusion is justified for the linear system
+                \(\dot y=J_\beta y\)?
+            </p>
+            <div class="choice-list" role="group" aria-label="Question 1 answers">
+                <label><input type="radio" name="q1" value="a"> Every solution converges to zero as \(t\to\infty\).</label>
+                <label><input type="radio" name="q1" value="b"> Every solution has a monotonically decreasing Euclidean norm.</label>
+                <label><input type="radio" name="q1" value="c"> The matrix is normal for every value of \(\beta\).</label>
+            </div>
+            <button type="button" class="action-button" data-check="q1">Check answer</button>
+            <div class="result" id="q1-result" hidden aria-live="polite"></div>
+        </div>
+
+        <div class="question">
+            <h3>Question 2 · Compute the amplification</h3>
+            <p>
+                Start at \(y(0)=(0,1)^T\). At \(t=\ln2\), what is
+                \(\|y(\ln2)\|_2\)? Enter an expression in terms of \(\beta\),
+                or choose the correct expression below.
+            </p>
+            <div class="choice-list" role="group" aria-label="Question 2 answers">
+                <label><input type="radio" name="q2" value="a"> \(\sqrt{\beta^2+1}/4\)</label>
+                <label><input type="radio" name="q2" value="b"> \(\beta/4\)</label>
+                <label><input type="radio" name="q2" value="c"> \(e^{-2}/4\)</label>
+            </div>
+            <button type="button" class="action-button" data-check="q2">Check answer</button>
+            <div class="result" id="q2-result" hidden aria-live="polite"></div>
+        </div>
+
+        <div class="question">
+            <h3>Question 3 · When can some direction grow immediately?</h3>
+            <p>
+                The numerical abscissa is
+                \(\omega(J_\beta)=(-3+\sqrt{1+\beta^2})/2\).
+                For which condition is it positive?
+            </p>
+            <div class="choice-list" role="group" aria-label="Question 3 answers">
+                <label><input type="radio" name="q3" value="a"> \(\beta>\sqrt{2}\)</label>
+                <label><input type="radio" name="q3" value="b"> \(\beta>2\sqrt{2}\)</label>
+                <label><input type="radio" name="q3" value="c"> \(\beta>\sqrt{15}\)</label>
+            </div>
+            <button type="button" class="action-button" data-check="q3">Check answer</button>
+            <div class="result" id="q3-result" hidden aria-live="polite"></div>
+        </div>
+
+        <h2>Quick recap</h2>
+        <ul>
+            <li>Negative eigenvalues give asymptotic stability for this finite-dimensional linear system.</li>
+            <li>Non-normality can produce transient amplification even when all eigenvalues lie in the left half-plane.</li>
+            <li>The matrix exponential describes finite-time evolution; the numerical abscissa tests instantaneous growth.</li>
+            <li>The resolvent describes frequency-dependent response and can be large far from the spectrum.</li>
+        </ul>
+        <div class="definition">
+            <strong>Central lesson.</strong> Stability, transient growth, and forced response are related,
+            but they are not interchangeable notions. The spectrum, the resolvent, and the evolution
+            operator reveal different aspects of the same system.
+        </div>
+    </section>
+
+    <section class="callout-caution">
+        <strong>A note on nonlinear systems.</strong>
+        This example is linear. It demonstrates transient amplification, but it does not by itself
+        prove that a nonlinear system will undergo a transition or leave the basin of an attractor.
+        Such a conclusion requires information about the nonlinear terms and the geometry of the
+        basin boundary. Transient growth can provide a mechanism for triggering a transition;
+        whether it does so is a separate, model-dependent question.
+        <p><button type="button" class="action-button" id="show-nonlinear" aria-expanded="false" aria-controls="nonlinear-detail">Show the conditional scaling argument</button></p>
+        <div id="nonlinear-detail" hidden>
+            <p>
+                Suppose, as an additional model-dependent assumption, that the amplified trajectory
+                encounters a relevant basin boundary at a distance of order \(c/\beta\), with
+                \(c>0\) independent of \(\beta\). The estimate at \(t=\ln2\) gives the condition
+            </p>
+            <div class="math-panel">
+                \[
+                \frac{\delta}{4}\sqrt{\beta^2+1}>\frac{c}{\beta},
+                \qquad\text{hence, for large }\beta,
+                \qquad \delta\gtrsim 4c\,\beta^{-2}.
+                \]
+            </div>
+            <p>
+                This is a conditional scaling estimate, not a consequence of the linear system alone.
+                A rigorous statement for a family of nonlinear systems also needs suitable uniform
+                control of the nonlinear remainder and a basin geometry compatible with the assumed
+                escape direction.
+            </p>
+        </div>
+    </section>
+
+    <section class="footer-note">
+        <p class="small-note">
+            Companion material for <em>Resolvent Geometry of Complex Systems</em>.
+            Mathematical notation is rendered with MathJax. Interactive plots are drawn with
+            native SVG and JavaScript; no plotting library is required.
+        </p>
+        <p><a href="../index.html">← Return to the book companion website</a></p>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 Olaf Bochmann · <a href="https://github.com/OleBo/Spectral-Methods">GitHub repository</a></p>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const betaInput = document.getElementById('beta');
+    const timeInput = document.getElementById('time');
+    const frequencyInput = document.getElementById('frequency');
+    const $ = (id) => document.getElementById(id);
+    const fmt = (x, digits = 3) => Number(x).toFixed(digits);
+    const beta = () => Number(betaInput.value);
+    const time = () => Number(timeInput.value);
+    const frequency = () => Number(frequencyInput.value);
+    const svgNS = 'http://www.w3.org/2000/svg';
+
+    function el(name, attrs = {}, parent = null, text = null) {
+        const node = document.createElementNS(svgNS, name);
+        Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+        if (text !== null) node.textContent = text;
+        if (parent) parent.appendChild(node);
+        return node;
+    }
+
+    function clearSvg(svg) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+    }
+
+    function pathFrom(points, xMap, yMap) {
+        return points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xMap(p[0]).toFixed(2)},${yMap(p[1]).toFixed(2)}`).join(' ');
+    }
+
+    function drawAxes(svg, cfg) {
+        const {left, right, top, bottom, xMin, xMax, yMin, yMax, xTicks, yTicks, xLabel, yLabel} = cfg;
+        const x = (v) => left + (v - xMin) / (xMax - xMin) * (right - left);
+        const y = (v) => bottom - (v - yMin) / (yMax - yMin) * (bottom - top);
+        xTicks.forEach(v => {
+            el('line', {x1:x(v), y1:top, x2:x(v), y2:bottom, stroke:'#e7ebef', 'stroke-width':1}, svg);
+            el('text', {x:x(v), y:bottom+20, 'text-anchor':'middle', fill:'#596675', 'font-size':12}, svg, String(v));
+        });
+        yTicks.forEach(v => {
+            el('line', {x1:left, y1:y(v), x2:right, y2:y(v), stroke:'#e7ebef', 'stroke-width':1}, svg);
+            el('text', {x:left-10, y:y(v)+4, 'text-anchor':'end', fill:'#596675', 'font-size':12}, svg, String(v));
+        });
+        el('line', {x1:left, y1:bottom, x2:right, y2:bottom, stroke:'#586575', 'stroke-width':1.4}, svg);
+        el('line', {x1:left, y1:top, x2:left, y2:bottom, stroke:'#586575', 'stroke-width':1.4}, svg);
+        el('text', {x:(left+right)/2, y:bottom+43, 'text-anchor':'middle', fill:'#344454', 'font-size':13}, svg, xLabel);
+        el('text', {x:18, y:(top+bottom)/2, transform:`rotate(-90 18 ${(top+bottom)/2})`, 'text-anchor':'middle', fill:'#344454', 'font-size':13}, svg, yLabel);
+        return {x, y};
+    }
+
+    function expState(b, t) {
+        const e1 = Math.exp(-t);
+        const e2 = Math.exp(-2*t);
+        return [b * (e1 - e2), e2];
+    }
+
+    function numericalAbscissa(b) {
+        return (-3 + Math.sqrt(1 + b*b)) / 2;
+    }
+
+    function operatorNormAt(b, t) {
+        const a = Math.exp(-t);
+        const d = Math.exp(-2*t);
+        const c = b * (a - d);
+        const tr = a*a + c*c + d*d;
+        const detSquared = (a*d) * (a*d);
+        const disc = Math.max(0, tr*tr - 4*detSquared);
+        return Math.sqrt(Math.max(0, (tr + Math.sqrt(disc)) / 2));
+    }
+
+    function drawEigenvectors() {
+        const svg = $('eigen-svg');
+        clearSvg(svg);
+        const b = beta();
+        const cx = 320, cy = 146, scale = 92;
+        el('line', {x1:55,y1:cy,x2:585,y2:cy,stroke:'#b9c3cc','stroke-width':1.3}, svg);
+        el('line', {x1:cx,y1:25,x2:cx,y2:255,stroke:'#b9c3cc','stroke-width':1.3}, svg);
+        el('text', {x:585,y:cy-9,'text-anchor':'end',fill:'#596675','font-size':12}, svg, 'x₁');
+        el('text', {x:cx+10,y:30,fill:'#596675','font-size':12}, svg, 'x₂');
+        // v_1 = (1,0)
+        el('line', {x1:cx,y1:cy,x2:cx+scale,y2:cy,stroke:'#245c8a','stroke-width':4,'stroke-linecap':'round'}, svg);
+        el('polygon', {points:`${cx+scale},${cy} ${cx+scale-12},${cy-6} ${cx+scale-12},${cy+6}`,fill:'#245c8a'}, svg);
+        el('text', {x:cx+scale+8,y:cy+19,fill:'#245c8a','font-size':14,'font-weight':700}, svg, 'v₁');
+        // v_2 = (-beta,1), normalized for display
+        const len = Math.sqrt(b*b+1);
+        // Plot -v_2 = (beta,-1), which spans the same eigendirection but makes the acute angle visible.
+        const vx = b/len, vy = -1/len;
+        const ex = cx + scale*vx, ey = cy - scale*vy;
+        el('line', {x1:cx,y1:cy,x2:ex,y2:ey,stroke:'#b36a20','stroke-width':4,'stroke-linecap':'round'}, svg);
+        const ux = vx, uy = -vy;
+        const p1x = ex - 12*ux + 6*uy, p1y = ey - 12*uy - 6*ux;
+        const p2x = ex - 12*ux - 6*uy, p2y = ey - 12*uy + 6*ux;
+        el('polygon', {points:`${ex},${ey} ${p1x},${p1y} ${p2x},${p2y}`,fill:'#b36a20'}, svg);
+        el('text', {x:ex-7,y:ey-13,fill:'#985819','font-size':14,'font-weight':700}, svg, 'v₂');
+        el('text', {x:320,y:274,'text-anchor':'middle',fill:'#596675','font-size':12}, svg, `β = ${fmt(b,1)} · angle between eigendirections decreases as β increases`);
+    }
+
+    function drawPhase() {
+        const svg = $('phase-svg');
+        clearSvg(svg);
+        const b = beta();
+        const t = time();
+        const xMax = Math.max(1.1, b*0.30 + 0.2);
+        const cfg = {left:72,right:610,top:25,bottom:325,xMin:-0.08,xMax,yMin:-0.06,yMax:1.12,xTicks:[],yTicks:[0,0.25,0.5,0.75,1],xLabel:'y₁',yLabel:'y₂'};
+        cfg.xTicks = Array.from({length:6},(_,i)=>Number((xMax*i/5).toFixed(1)));
+        const {x,y} = drawAxes(svg,cfg);
+        const points = [];
+        for (let k=0;k<=250;k++) {
+            const tau = 5*k/250;
+            points.push(expState(b,tau));
+        }
+        el('path', {d:pathFrom(points,x,y),fill:'none',stroke:'#245c8a','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}, svg);
+        const now = expState(b,t);
+        const startX = x(0), startY = y(1);
+        el('circle', {cx:startX,cy:startY,r:6,fill:'#245c8a'}, svg);
+        el('text', {x:startX+10,y:startY-10,fill:'#245c8a','font-size':12,'font-weight':700}, svg, 'initial state');
+        el('line', {x1:startX,y1:startY,x2:x(now[0]),y2:y(now[1]),stroke:'#b36a20','stroke-width':1.8,'stroke-dasharray':'5 4'}, svg);
+        el('circle', {cx:x(now[0]),cy:y(now[1]),r:7,fill:'#b36a20',stroke:'#fff','stroke-width':2}, svg);
+        el('text', {x:x(now[0])+10,y:y(now[1])-10,fill:'#985819','font-size':12,'font-weight':700}, svg, `t = ${fmt(t,2)}`);
+        $('state-value').textContent = `(${fmt(now[0])}, ${fmt(now[1])})`;
+        $('state-gain').textContent = fmt(Math.hypot(now[0],now[1]));
+        $('time-value').textContent = fmt(t,2);
+    }
+
+    function drawGrowth() {
+        const svg = $('growth-svg');
+        clearSvg(svg);
+        const b = beta();
+        const samples = [];
+        let maxY = 1.1;
+        for (let k=0;k<=250;k++) {
+            const t = 5*k/250;
+            const s = expState(b,t);
+            const fixed = Math.hypot(s[0],s[1]);
+            const op = operatorNormAt(b,t);
+            samples.push([t,fixed,op]);
+            maxY = Math.max(maxY,fixed,op);
+        }
+        maxY = Math.max(1.2, Math.ceil(maxY*5)/5);
+        const {x,y} = drawAxes(svg,{left:70,right:610,top:24,bottom:290,xMin:0,xMax:5,yMin:0,yMax:maxY,
+            xTicks:[0,1,2,3,4,5],yTicks:Array.from({length:5},(_,i)=>Number((maxY*i/4).toFixed(1))),xLabel:'time t',yLabel:'amplification'});
+        const fixed = samples.map(p=>[p[0],p[1]]);
+        const op = samples.map(p=>[p[0],p[2]]);
+        el('path',{d:pathFrom(fixed,x,y),fill:'none',stroke:'#245c8a','stroke-width':3,'stroke-linejoin':'round'},svg);
+        el('path',{d:pathFrom(op,x,y),fill:'none',stroke:'#b36a20','stroke-width':3,'stroke-linejoin':'round'},svg);
+        el('line',{x1:x(0),y1:y(1),x2:x(5),y2:y(1),stroke:'#7f8993','stroke-width':1.5,'stroke-dasharray':'6 5'},svg);
+        el('text',{x:x(4.95),y:y(1)-8,'text-anchor':'end',fill:'#596675','font-size':11},svg,'gain = 1');
+        const tStar = Math.log(2);
+        const sStar = expState(b,tStar);
+        const fixedStar = Math.hypot(sStar[0],sStar[1]);
+        const opStar = operatorNormAt(b,tStar);
+        el('circle',{cx:x(tStar),cy:y(fixedStar),r:5,fill:'#245c8a',stroke:'#fff','stroke-width':1.5},svg);
+        el('circle',{cx:x(tStar),cy:y(opStar),r:5,fill:'#b36a20',stroke:'#fff','stroke-width':1.5},svg);
+        el('text',{x:x(tStar)+10,y:y(Math.max(fixedStar,opStar))-10,fill:'#596675','font-size':11},svg,'t = ln 2');
+        $('half-time-result').innerHTML = `For the chosen initial direction, the gain at \\(t=\\ln2\\) is \\(${fmt(Math.sqrt(b*b+1)/4)}\\).`;
+        $('numerical-abscissa-result').innerHTML = `At \\(\\beta=${fmt(b,1)}\\), \\(\\omega(J_\\beta)=${fmt(numericalAbscissa(b))}\\). ` +
+            (numericalAbscissa(b)>1e-10
+                ? 'Some direction initially grows in the Euclidean norm.'
+                : numericalAbscissa(b)<-1e-10
+                    ? 'Every direction initially decreases in the Euclidean norm.'
+                    : 'The maximum instantaneous norm growth rate is zero.');
+    }
+
+    function largestSingularValueUpperTriangular(a,b,d) {
+        // a, b, d are complex pairs [real, imaginary] for [[a,b],[0,d]].
+        const abs2 = z => z[0]*z[0] + z[1]*z[1];
+        const tr = abs2(a) + abs2(b) + abs2(d);
+        const det2 = abs2(a) * abs2(d);
+        const disc = Math.max(0,tr*tr-4*det2);
+        return Math.sqrt(Math.max(0,(tr+Math.sqrt(disc))/2));
+    }
+
+    function drawResolvent() {
+        const b = beta();
+        const w = frequency();
+        // z = i*w, and R(z,J) = [[1/(z+1), beta/((z+1)(z+2))],[0,1/(z+2)]].
+        const inv = (a, imag) => {
+            const den = a*a + imag*imag;
+            return [a/den,-imag/den];
+        };
+        const a = inv(1,w);
+        const d = inv(2,w);
+        const prod = [a[0]*d[0]-a[1]*d[1],a[0]*d[1]+a[1]*d[0]];
+        const off = [b*prod[0],b*prod[1]];
+        const norm = largestSingularValueUpperTriangular(a,off,d);
+        const reciprocalDistance = 1/Math.sqrt(1+w*w);
+        const ratio = norm/reciprocalDistance;
+        $('frequency-value').textContent = fmt(w,2);
+        $('resolvent-norm').textContent = fmt(norm);
+        $('spectral-distance-bound').textContent = fmt(reciprocalDistance);
+        $('resolvent-comparison').innerHTML = `Resolvent-to-distance ratio: <strong>${fmt(ratio)}</strong>. ` +
+            (b < 1e-12
+                ? 'At β = 0 the matrix is normal, so the two quantities agree.'
+                : 'The nonzero off-diagonal coupling makes the resolvent norm larger than the reciprocal spectral distance.');
+    }
+
+    function updateGlobal() {
+        const b = beta();
+        const omega = numericalAbscissa(b);
+        $('beta-value').textContent = fmt(b,1);
+        $('global-omega').textContent = fmt(omega);
+        $('global-status').textContent = omega > 1e-10
+            ? 'For this value of β, at least one direction initially grows in the Euclidean norm.'
+            : omega < -1e-10
+                ? 'For this value of β, every direction initially decreases in the Euclidean norm.'
+                : 'At this threshold, the maximum instantaneous Euclidean norm growth rate is zero.';
+        drawEigenvectors();
+        drawPhase();
+        drawGrowth();
+        drawResolvent();
+        typesetMath();
+    }
+
+    function typesetMath(elements = null) {
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            const targets = (elements || [
+                $('half-time-result'), $('numerical-abscissa-result'), $('resolvent-comparison')
+            ]).filter(Boolean);
+            if (window.MathJax.typesetClear) window.MathJax.typesetClear(targets);
+            window.MathJax.typesetPromise(targets);
+        }
+    }
+
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+    function activateTab(tab, moveFocus) {
+        tabs.forEach(item => {
+            const selected = item === tab;
+            item.setAttribute('aria-selected', String(selected));
+            item.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach(panel => panel.hidden = panel.id !== tab.getAttribute('aria-controls'));
+        if (moveFocus) tab.focus();
+        if (tab.id === 'tab-growth') drawGrowth();
+        if (tab.id === 'tab-resolvent') drawResolvent();
+        typesetMath();
+    }
+
+    tabs.forEach((tab,index) => {
+        tab.addEventListener('click', () => activateTab(tab,false));
+        tab.addEventListener('keydown', event => {
+            let next = index;
+            if (event.key === 'ArrowRight') next = (index+1)%tabs.length;
+            else if (event.key === 'ArrowLeft') next = (index-1+tabs.length)%tabs.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = tabs.length-1;
+            else return;
+            event.preventDefault();
+            activateTab(tabs[next],true);
+        });
+    });
+
+    betaInput.addEventListener('input',updateGlobal);
+    timeInput.addEventListener('input',drawPhase);
+    frequencyInput.addEventListener('input',drawResolvent);
+
+    $('show-nonlinear').addEventListener('click',event => {
+        const detail = $('nonlinear-detail');
+        const open = detail.hidden;
+        detail.hidden = !open;
+        event.currentTarget.setAttribute('aria-expanded',String(open));
+        event.currentTarget.textContent = open ? 'Hide the conditional scaling argument' : 'Show the conditional scaling argument';
+        if (open) typesetMath([detail]);
+    });
+
+    const checks = {
+        q1: {
+            correct:'a',
+            text:{
+                a:'The eigenvalues have strictly negative real parts, so every solution of this finite-dimensional linear system converges to zero.',
+                b:'Negative eigenvalues do not imply monotone norm decay. For sufficiently large β, non-normal coupling can cause transient amplification.',
+                c:'For β ≠ 0, the matrix is non-normal: JβJβ* and Jβ*Jβ are not equal.'
+            }
+        },
+        q2: {
+            correct:'a',
+            text:{
+                a:'At t = ln 2, the state is (β/4, 1/4)ᵀ. Its Euclidean norm is √(β² + 1)/4.',
+                b:'β/4 is only the first component. The second component is also 1/4 and contributes to the norm.',
+                c:'The exponential factors at t = ln 2 are e⁻ᵗ = 1/2 and e⁻²ᵗ = 1/4; the stated expression does not give the state norm.'
+            }
+        },
+        q3: {
+            correct:'b',
+            text:{
+                a:'This threshold is too small. Positivity requires √(1 + β²) > 3, hence β² > 8.',
+                b:'Solving (−3 + √(1 + β²))/2 > 0 gives √(1 + β²) > 3, so β > 2√2 because β ≥ 0.',
+                c:'√15 is the threshold for the chosen vector e₂ to have gain greater than one at t = ln 2, not the threshold for positive numerical abscissa.'
+            }
+        }
+    };
+    document.querySelectorAll('[data-check]').forEach(button => {
+        button.addEventListener('click',() => {
+            const id = button.getAttribute('data-check');
+            const selected = document.querySelector(`input[name="${id}"]:checked`);
+            const result = $(`${id}-result`);
+            result.hidden = false;
+            if (!selected) {
+                result.className = 'result bad';
+                result.textContent = 'Choose an answer before checking.';
+            } else {
+                const item = checks[id];
+                const isCorrect = selected.value === item.correct;
+                result.className = `result ${isCorrect ? 'good' : 'bad'}`;
+                result.textContent = item.text[selected.value];
+            }
+        });
+    });
+
+    updateGlobal();
+})();
+</script>
+</body>
+</html>

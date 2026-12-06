@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive introduction to the spectral–resolvent–evolution triad, pseudospectra, harmonic response and functional calculus.">
+<title>The Spectral–Resolvent–Evolution Triad — Interactive Learning Sheet</title>
+<link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] },
+  chtml: { scale: 1.0 }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root {
+  --accent:#244b70; --accent-dark:#183650; --soft-blue:#edf3f8;
+  --soft-grey:#f4f5f6; --line:#d8dee5; --muted:#596675;
+  --good:#24633d; --bad:#9b3434; --warm:#8b5a16;
+}
+body{line-height:1.65} header{padding-bottom:1.3rem} header h1{margin-bottom:.35rem}
+header .subtitle{color:var(--muted);margin-top:0} main{max-width:960px}
+h2,h3{color:var(--accent-dark)} h2{margin-top:2.2rem} h3{margin-top:1.5rem}
+a{color:var(--accent)} .eyebrow{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.76rem;font-weight:700;margin-bottom:.3rem}
+.lead{font-size:1.08rem}.definition{background:var(--soft-blue);border:1px solid #d5e1ec;border-radius:8px;padding:1rem 1.25rem;margin:1.2rem 0}
+.definition strong{color:var(--accent-dark)} .math-panel{background:var(--soft-grey);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:1rem 1.2rem;margin:1rem 0;overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:.45rem;border-bottom:1px solid var(--line);padding-bottom:.75rem;margin:1.5rem 0 1rem}
+.tabs button,.action-button{border:1px solid #b8c5d1;background:white;color:var(--accent-dark);border-radius:5px;padding:.48rem .85rem;font:inherit;font-size:.94rem;cursor:pointer}
+.tabs button[aria-selected="true"],.action-button.primary{background:var(--accent);border-color:var(--accent);color:white}
+.tabs button:focus-visible,.action-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9bbbd8;outline-offset:2px}
+.tab-panel{padding:.2rem 0 .5rem}.tab-panel[hidden]{display:none}
+.interactive-box{border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1.2rem 0;background:#fff}
+.interactive-box h3{margin-top:0}.control-row{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin:.7rem 0}
+.control-row label{margin:0}.control-row input[type=range]{max-width:300px}
+.result{padding:.8rem 1rem;border-radius:6px;background:var(--soft-grey);margin-top:.8rem;min-height:2.5rem}
+.result.good{border-left:4px solid var(--good)}.result.warn{border-left:4px solid var(--warm)}
+.small-note{color:var(--muted);font-size:.92rem}.tag{display:inline-block;font-size:.76rem;font-weight:700;color:var(--accent-dark);background:var(--soft-blue);border-radius:3px;padding:.12rem .4rem}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.example-card{border:1px solid var(--line);border-radius:7px;padding:.9rem 1rem;background:white}.example-card h3{margin-top:.2rem;font-size:1.08rem}
+canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.88rem;color:var(--muted);margin-top:.5rem}
+.legend span{display:inline-flex;align-items:center;gap:.35rem}.swatch{width:13px;height:13px;border:1px solid #788592;display:inline-block;border-radius:2px}
+.quiz-option{display:block;margin:.45rem 0}.quiz-option input{width:auto;margin-right:.45rem}
+.footer-note{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem}
+@media(max-width:680px){.two-col{grid-template-columns:1fr}.tabs button{flex:1 1 auto}.math-panel,.definition{padding:.8rem}}
+@media(prefers-reduced-motion:no-preference){.tab-panel{animation:fade-in .16s ease-out}@keyframes fade-in{from{opacity:.65}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">Interactive learning sheet · Chapter 1 · Miniature IV</p>
+  <h1>The Spectral–Resolvent–Evolution Triad</h1>
+  <p class="subtitle">Three perspectives on the same operator — and why none should be used alone</p>
+  <p><strong>Resolvent Geometry of Complex Systems</strong> · Companion material</p>
+</header>
+<main>
+<p class="small-note"><a href="../index.html">← Back to the book companion website</a></p>
+<section>
+  <p class="lead">Eigenvalues tell us where an operator fails to be invertible. The resolvent tells us how strongly the inverse can respond away from the spectrum. Evolution tells us what the operator actually does over time. For non-normal systems, these perspectives can look surprisingly different.</p>
+  <div class="definition"><strong>Guiding idea.</strong> Think of spectrum, resolvent and evolution as three connected views of one operator. The spectrum describes location, the resolvent describes sensitivity and response, and evolution describes dynamics.</div>
+</section>
+<nav class="tabs" role="tablist" aria-label="Learning sheet topics">
+<button role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true">The triad</button>
+<button role="tab" id="tab-resolvent" aria-controls="panel-resolvent" aria-selected="false" tabindex="-1">The resolvent</button>
+<button role="tab" id="tab-pseudo" aria-controls="panel-pseudo" aria-selected="false" tabindex="-1">Pseudospectra</button>
+<button role="tab" id="tab-evolution" aria-controls="panel-evolution" aria-selected="false" tabindex="-1">Evolution</button>
+<button role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="false" tabindex="-1">Check & recap</button>
+</nav>
+
+<section id="panel-map" class="tab-panel" role="tabpanel" aria-labelledby="tab-map">
+<h2>1. Three questions about one operator</h2>
+<p>Let \(A\) be a matrix (or, more generally, a linear operator). The three perspectives answer different questions:</p>
+<div class="two-col">
+<article class="example-card"><span class="tag">Spectrum</span><h3>Where?</h3><p>Which complex numbers \(\lambda\) make \(\lambda I-A\) non-invertible?</p><div class="math-panel">\[\sigma(A)=\{\lambda:\lambda I-A\text{ is not invertible}\}.\]</div></article>
+<article class="example-card"><span class="tag">Resolvent</span><h3>How sensitive?</h3><p>How large can the inverse become when \(z\) is not in the spectrum?</p><div class="math-panel">\[R(z,A)=(zI-A)^{-1}.\]</div></article>
+<article class="example-card"><span class="tag">Evolution</span><h3>What happens in time?</h3><p>How does a state \(x_0\) evolve under the linear system?</p><div class="math-panel">\[x(t)=e^{tA}x_0.\]</div></article>
+<article class="example-card"><span class="tag">Connection</span><h3>Why all three?</h3><p>The spectrum constrains long-term behaviour, but the resolvent and the evolution can reveal substantial effects that eigenvalue locations alone do not show.</p></article>
+</div>
+<h3>A first comparison: same eigenvalues, different geometry</h3>
+<p>Compare the normal diagonal matrix with a non-normal shear matrix:</p>
+<div class="math-panel">\[
+A_0=\begin{pmatrix}-1&0\\0&-2\end{pmatrix},
+\qquad
+A_K=\begin{pmatrix}-1&K\\0&-2\end{pmatrix}.
+\]</div>
+<p>Both have eigenvalues \(-1\) and \(-2\). The first is normal; the second is non-normal when \(K\ne0\). Their resolvent norms, however, need not be alike.</p>
+<div class="interactive-box">
+<h3>Explore the coupling</h3>
+<div class="control-row"><label for="k-slider"><strong>Shear parameter \(K\)</strong></label><input id="k-slider" type="range" min="0" max="12" step=".25" value="4"><output id="k-value">4.00</output></div>
+<p id="k-explanation" class="result" aria-live="polite">The eigenvalues remain −1 and −2. Increasing K changes the non-normal coupling, not the spectrum.</p>
+<svg id="matrix-svg" viewBox="0 0 640 180" role="img" aria-label="Schematic comparison of a diagonal normal matrix and a non-normal upper triangular matrix">
+<rect x="15" y="12" width="285" height="150" rx="8" fill="#f4f5f6" stroke="#d8dee5"/><rect x="340" y="12" width="285" height="150" rx="8" fill="#edf3f8" stroke="#d8dee5"/>
+<text x="157" y="38" text-anchor="middle" font-size="15" fill="#183650">Normal A₀</text><text x="482" y="38" text-anchor="middle" font-size="15" fill="#183650">Non-normal Aₖ</text>
+<g font-size="19" fill="#183650" text-anchor="middle"><text x="157" y="83">−1</text><text x="215" y="83">0</text><text x="157" y="122">0</text><text x="215" y="122">−2</text><text x="482" y="83">−1</text><text id="svg-k" x="540" y="83">4</text><text x="482" y="122">0</text><text x="540" y="122">−2</text></g>
+<g stroke="#244b70" stroke-width="1"><path d="M125 54h120M125 93h120M125 132h120M450 54h120M450 93h120M450 132h120"/></g>
+</svg>
+<p class="small-note">The display is schematic; the next section computes the resolvent response numerically.</p>
+</div>
+</section>
+
+<section id="panel-resolvent" class="tab-panel" role="tabpanel" aria-labelledby="tab-resolvent" hidden>
+<h2>2. The resolvent: more than distance to the spectrum</h2>
+<p>For \(z\notin\sigma(A)\), the resolvent is \(R(z,A)=(zI-A)^{-1}\). Its operator norm measures the largest amplification of a forcing vector by this inverse.</p>
+<div class="definition"><strong>Normal-operator identity.</strong> For a normal matrix \(A\) on a complex Hilbert space with the Euclidean norm, \[\|R(z,A)\|_2=\frac{1}{\operatorname{dist}(z,\sigma(A))}.\] For non-normal matrices, the resolvent norm can be much larger.</div>
+<p>Here is a direct numerical comparison for \(A_0\) and \(A_K\). Choose a point \(z\) in the complex plane. The eigenvalues stay fixed while the resolvent norm can change with \(K\).</p>
+<div class="interactive-box">
+<h3>Probe the resolvent at a complex point</h3>
+<div class="control-row"><label for="zr"><strong>Real part of z</strong></label><input id="zr" type="range" min="-3" max="2" step=".05" value="0"><output id="zr-out">0.00</output></div>
+<div class="control-row"><label for="zi"><strong>Imaginary part of z</strong></label><input id="zi" type="range" min="-3" max="3" step=".05" value="1"><output id="zi-out">1.00</output></div>
+<div class="control-row"><label for="kr"><strong>Coupling K</strong></label><input id="kr" type="range" min="0" max="12" step=".25" value="4"><output id="kr-out">4.00</output></div>
+<div class="result" id="resolvent-result" aria-live="polite"></div>
+<p class="small-note">The displayed norm is the largest singular value of the \(2\times2\) complex resolvent matrix, computed from its closed-form singular-value formula.</p>
+</div>
+<h3>Why this matters</h3>
+<p>A large resolvent norm means that a relatively small forcing or perturbation can produce a large response. It is not simply a statement about how close \(z\) is to an eigenvalue. The geometry of eigenvectors and their interaction matters.</p>
+<div class="math-panel">\[
+\|R(z,A)\|_2 \geq \frac{1}{\operatorname{dist}(z,\sigma(A))}
+\]
+for finite-dimensional matrices, with equality for normal matrices. The inequality may be strict for non-normal matrices.</div>
+</section>
+
+<section id="panel-pseudo" class="tab-panel" role="tabpanel" aria-labelledby="tab-pseudo" hidden>
+<h2>3. Pseudospectra: a neighbourhood of spectral sensitivity</h2>
+<p>The \(\varepsilon\)-pseudospectrum records points where the resolvent is large. For a finite-dimensional matrix, one common definition is</p>
+<div class="math-panel">\[
+\sigma_\varepsilon(A)=\sigma(A)\cup
+\left\{z\notin\sigma(A):\|R(z,A)\|_2>\varepsilon^{-1}\right\}.
+\]</div>
+<p>Equivalently, it describes eigenvalues that can arise after a perturbation of norm less than \(\varepsilon\) (with the usual finite-dimensional operator-norm formulation).</p>
+<div class="interactive-box">
+<h3>See how pseudospectral contours change</h3>
+<div class="control-row"><label for="pseudo-k"><strong>Coupling K</strong></label><input id="pseudo-k" type="range" min="0" max="12" step=".25" value="4"><output id="pseudo-k-out">4.00</output></div>
+<div class="control-row"><label for="eps"><strong>ε level</strong></label><input id="eps" type="range" min="-2.5" max="-.3" step=".05" value="-1"><output id="eps-out">0.100</output></div>
+<canvas id="pseudo-canvas" width="760" height="430" aria-label="Complex plane plot of resolvent norm and pseudospectral boundary"></canvas>
+<div class="legend"><span><i class="swatch" style="background:#e8eef4"></i> smaller resolvent norm</span><span><i class="swatch" style="background:#8aa8c2"></i> larger resolvent norm</span><span><i class="swatch" style="background:#244b70"></i> ε-pseudospectral region</span><span>× eigenvalues</span></div>
+<p id="pseudo-caption" class="result" aria-live="polite"></p>
+</div>
+<h3>Normal versus non-normal</h3>
+<div class="two-col">
+<article class="example-card"><span class="tag">Normal</span><h3>Predictable geometry</h3><p>For a normal matrix, pseudospectral contours are unions of disks of radius \(\varepsilon\) around the spectrum.</p></article>
+<article class="example-card"><span class="tag">Non-normal</span><h3>Elongated sensitivity</h3><p>For a non-normal matrix, pseudospectral regions can extend much farther than those disks suggest, revealing sensitivity invisible in the eigenvalue plot.</p></article>
+</div>
+<p class="small-note">The plot is a sampled visualization of \(\|R(z,A_K)\|_2\), not a symbolic contour calculation. The boundary is therefore resolved to the displayed grid.</p>
+</section>
+
+<section id="panel-evolution" class="tab-panel" role="tabpanel" aria-labelledby="tab-evolution" hidden>
+<h2>4. Evolution and functional calculus</h2>
+<p>For the stable system \(\dot x=Ax\), the state evolves as \(x(t)=e^{tA}x_0\). The exponential can be related to the resolvent through a contour integral, when the relevant operator-theoretic assumptions are satisfied.</p>
+<div class="math-panel">\[
+e^{tA}=\frac{1}{2\pi i}\int_\Gamma e^{tz}(zI-A)^{-1}\,dz,
+\]</div>
+<p>for a suitable positively oriented contour \(\Gamma\) enclosing the spectrum of a finite-dimensional matrix (and in the standard holomorphic functional calculus for bounded operators).</p>
+<p>The same resolvent also appears in harmonic response. If a stable system is driven by \(f e^{i\omega t}\), its steady-state complex amplitude satisfies</p>
+<div class="math-panel">\[
+\widehat{x}=(i\omega I-A)^{-1}f=R(i\omega,A)f.
+\]</div>
+<div class="interactive-box">
+<h3>Explore harmonic response</h3>
+<p>Use the non-normal matrix \(A_K\) and a unit forcing in the second coordinate, \(f=(0,1)^T\).</p>
+<div class="control-row"><label for="omega"><strong>Frequency ω</strong></label><input id="omega" type="range" min="0" max="10" step=".05" value="1"><output id="omega-out">1.00</output></div>
+<div class="control-row"><label for="evo-k"><strong>Coupling K</strong></label><input id="evo-k" type="range" min="0" max="12" step=".25" value="4"><output id="evo-k-out">4.00</output></div>
+<div class="result" id="harmonic-result" aria-live="polite"></div>
+<p class="small-note">The forcing amplitude is fixed at one. This calculation illustrates frequency response; it does not assert that every large resolvent value is attained by every forcing direction.</p>
+</div>
+<h3>Riesz spectral projectors</h3>
+<p>For an isolated part of the spectrum enclosed by a positively oriented contour \(\Gamma\), the corresponding spectral projector is</p>
+<div class="math-panel">\[
+P_\Gamma=\frac{1}{2\pi i}\int_\Gamma (zI-A)^{-1}\,dz.
+\]</div>
+<p>Thus the resolvent is not only a measure of amplification. Its contour integrals recover invariant subspaces and support the functional calculus that constructs functions of operators.</p>
+<div class="definition"><strong>Three linked roles.</strong> The spectrum identifies the spectral set; the resolvent encodes sensitivity and response; contour integrals of the resolvent recover spectral projectors and functions of the operator, including the evolution operator.</div>
+</section>
+
+<section id="panel-summary" class="tab-panel" role="tabpanel" aria-labelledby="tab-summary" hidden>
+<h2>5. Check your understanding</h2>
+<div class="interactive-box">
+<h3>Question 1</h3><p>Two matrices have the same eigenvalues. Must their resolvent norms be the same at every point outside the spectrum?</p>
+<label class="quiz-option"><input type="radio" name="q1" value="a"> Yes. The resolvent norm is determined entirely by the eigenvalues.</label>
+<label class="quiz-option"><input type="radio" name="q1" value="b"> No. Non-normality can make the resolvent norm much larger.</label>
+<label class="quiz-option"><input type="radio" name="q1" value="c"> Only if both matrices are stable.</label>
+<button class="action-button" type="button" data-check="q1">Check answer</button><div class="result" id="q1-result" hidden></div>
+</div>
+<div class="interactive-box">
+<h3>Question 2</h3><p>For a normal matrix, what is the relation between the resolvent norm and the distance to the spectrum?</p>
+<label class="quiz-option"><input type="radio" name="q2" value="a"> \(\|R(z,A)\|_2=\operatorname{dist}(z,\sigma(A))\).</label>
+<label class="quiz-option"><input type="radio" name="q2" value="b"> \(\|R(z,A)\|_2=1/\operatorname{dist}(z,\sigma(A))\).</label>
+<label class="quiz-option"><input type="radio" name="q2" value="c"> The resolvent norm is always one.</label>
+<button class="action-button" type="button" data-check="q2">Check answer</button><div class="result" id="q2-result" hidden></div>
+</div>
+<div class="interactive-box">
+<h3>Question 3</h3><p>Why does the resolvent appear in the harmonic response of a stable linear system?</p>
+<label class="quiz-option"><input type="radio" name="q3" value="a"> Because substituting a response proportional to \(e^{i\omega t}\) produces \((i\omega I-A)\widehat{x}=f\).</label>
+<label class="quiz-option"><input type="radio" name="q3" value="b"> Because the resolvent equals the matrix exponential.</label>
+<label class="quiz-option"><input type="radio" name="q3" value="c"> Because all forcing frequencies are eigenvalues.</label>
+<button class="action-button" type="button" data-check="q3">Check answer</button><div class="result" id="q3-result" hidden></div>
+</div>
+<h3>Quick recap</h3>
+<ul>
+<li>The spectrum gives the location of spectral values, but not the full sensitivity of a non-normal operator.</li>
+<li>The resolvent norm measures amplification by \((zI-A)^{-1}\).</li>
+<li>Pseudospectra show where the resolvent is large and how perturbations can move eigenvalues.</li>
+<li>Harmonic response and contour functional calculus are expressed through the resolvent.</li>
+<li>Spectrum, resolvent and evolution are complementary perspectives, not a one-way hierarchy.</li>
+</ul>
+<div class="definition"><strong>Take-away.</strong> Eigenvalues are essential, but for complex non-normal systems they are not the whole story. The resolvent connects spectral location to sensitivity, forced response and time evolution.</div>
+</section>
+
+<section class="footer-note">
+<p class="small-note">Companion material for <em>Resolvent Geometry of Complex Systems</em>. The finite-dimensional examples use the Euclidean operator norm. Infinite-dimensional extensions require the appropriate assumptions on the operator, its domain, and the functional calculus being used.</p>
+<p><a href="../index.html">← Return to the book companion website</a></p>
+</section>
+</main>
+<footer><p>© 2026 Olaf Bochmann · <a href="https://github.com/OleBo/Spectral-Methods">GitHub repository</a></p></footer>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('[role="tab"]')], panels=[...document.querySelectorAll('[role="tabpanel"]')];
+function activate(tab,focus){tabs.forEach(t=>{const s=t===tab;t.setAttribute('aria-selected',String(s));t.tabIndex=s?0:-1;});panels.forEach(p=>p.hidden=p.id!==tab.getAttribute('aria-controls'));if(focus)tab.focus();if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise();}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>activate(t,false));t.addEventListener('keydown',e=>{let j=i;if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;else return;e.preventDefault();activate(tabs[j],true);});});
+function setOut(id,v,d=2){$(id).textContent=Number(v).toFixed(d);}
+function singularNorm2(a,b,c,d){ // largest singular value of [[a,b],[c,d]], complex entries
+ const abs2=z=>z[0]*z[0]+z[1]*z[1], add=(x,y)=>[x[0]+y[0],x[1]+y[1]];
+ const frob=abs2(a)+abs2(b)+abs2(c)+abs2(d);
+ const detRe=a[0]*d[0]-a[1]*d[1]-b[0]*c[0]+b[1]*c[1];
+ const detIm=a[0]*d[1]+a[1]*d[0]-b[0]*c[1]-b[1]*c[0];
+ const det2=detRe*detRe+detIm*detIm;
+ const disc=Math.max(0,frob*frob-4*det2);
+ return Math.sqrt(Math.max(0,(frob+Math.sqrt(disc))/2));
+}
+function resolventNorm(x,y,k){
+ // zI-Ak = [[z+1,-k],[0,z+2]], inverse = [[1/(z+1), k/((z+1)(z+2))],[0,1/(z+2)]]
+ const den1=x+1, den2=x+2, r1=den1*den1+y*y, r2=den2*den2+y*y;
+ if(r1<1e-20||r2<1e-20)return Infinity;
+ const inv1=[den1/r1,-y/r1], inv2=[den2/r2,-y/r2];
+ const p=[inv1[0]*inv2[0]-inv1[1]*inv2[1],inv1[0]*inv2[1]+inv1[1]*inv2[0]];
+ const off=[k*p[0],k*p[1]];
+ return singularNorm2(inv1,off,[0,0],inv2);
+}
+function updateMatrix(){
+ const k=+$('k-slider').value;setOut('k-value',k);$('svg-k').textContent=k.toFixed(2);
+ $('k-explanation').textContent=`The eigenvalues remain −1 and −2. The off-diagonal coupling is now K = ${k.toFixed(2)}; for K > 0 the matrix is non-normal.`;
+}
+$('k-slider').addEventListener('input',updateMatrix);updateMatrix();
+function updateResolvent(){
+ const x=+$('zr').value,y=+$('zi').value,k=+$('kr').value;
+ setOut('zr-out',x);setOut('zi-out',y);setOut('kr-out',k);
+ const n0=resolventNorm(x,y,0), nk=resolventNorm(x,y,k);
+ const dist=Math.min(Math.hypot(x+1,y),Math.hypot(x+2,y));
+ const lower=1/dist;
+ $('resolvent-result').innerHTML=`<strong>At z = ${x.toFixed(2)} ${y<0?'−':'+'} ${Math.abs(y).toFixed(2)}i</strong><br>
+ Normal matrix: ‖R(z,A₀)‖₂ = ${n0.toFixed(4)}<br>
+ Non-normal matrix: ‖R(z,A<sub>K</sub>)‖₂ = ${nk.toFixed(4)}<br>
+ Reciprocal spectral distance: 1/dist(z,σ) = ${lower.toFixed(4)}<br>
+ ${k===0?'Here the matrices coincide.':'The non-normal resolvent can exceed the normal benchmark even though the eigenvalues are unchanged.'}`;
+}
+['zr','zi','kr'].forEach(id=>$(id).addEventListener('input',updateResolvent));updateResolvent();
+const canvas=$('pseudo-canvas'),ctx=canvas.getContext('2d');
+function drawPseudo(){
+ const w=canvas.width,h=canvas.height,k=+$('pseudo-k').value,eps=Math.pow(10,+$('eps').value);
+ setOut('pseudo-k-out',k);$('eps-out').textContent=eps.toFixed(3);
+ const xmin=-3,xmax=1.5,ymin=-2.7,ymax=2.7;
+ const X=x=>((x-xmin)/(xmax-xmin))*w,Y=y=>((ymax-y)/(ymax-ymin))*h;
+ const nx=150,ny=90,dx=w/nx,dy=h/ny;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+   const x=xmin+(i+.5)/nx*(xmax-xmin),y=ymax-(j+.5)/ny*(ymax-ymin);
+   const n=resolventNorm(x,y,k),inside=n>1/eps;
+   const q=Math.max(0,Math.min(1,(Math.log10(Math.max(1,n))-0)/(Math.log10(80))));
+   const c=inside?[34,75,112]:[Math.round(250-100*q),Math.round(250-75*q),Math.round(250-45*q)];
+   ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(i*dx,j*dy,dx+1,dy+1);
+ }
+ ctx.strokeStyle='#7d8791';ctx.lineWidth=1;ctx.beginPath();
+ [ -2,-1,0,1 ].forEach(x=>{ctx.moveTo(X(x),0);ctx.lineTo(X(x),h);});
+ [-2,-1,0,1,2].forEach(y=>{ctx.moveTo(0,Y(y));ctx.lineTo(w,Y(y));});ctx.stroke();
+ ctx.strokeStyle='#33414f';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(0),0);ctx.lineTo(X(0),h);ctx.moveTo(0,Y(0));ctx.lineTo(w,Y(0));ctx.stroke();
+ ctx.fillStyle='#111';ctx.font='13px sans-serif';ctx.fillText('Re z',w-42,h-10);ctx.fillText('Im z',8,16);
+ [[-1,0],[-2,0]].forEach(([x,y])=>{ctx.strokeStyle='#9b3434';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(x)-6,Y(y)-6);ctx.lineTo(X(x)+6,Y(y)+6);ctx.moveTo(X(x)-6,Y(y)+6);ctx.lineTo(X(x)+6,Y(y)-6);ctx.stroke();});
+ ctx.fillStyle='#183650';ctx.font='12px sans-serif';ctx.fillText('−2',X(-2)-8,Y(0)+22);ctx.fillText('−1',X(-1)-8,Y(0)+22);
+ $('pseudo-caption').textContent=`For K = ${k.toFixed(2)} and ε = ${eps.toFixed(3)}, the dark region marks sampled points where ‖R(z,Aₖ)‖₂ > 1/ε = ${(1/eps).toFixed(2)}. The crosses mark the fixed eigenvalues −1 and −2.`;
+}
+['pseudo-k','eps'].forEach(id=>$(id).addEventListener('input',drawPseudo));drawPseudo();
+function updateHarmonic(){
+ const w=+$('omega').value,k=+$('evo-k').value;setOut('omega-out',w);setOut('evo-k-out',k);
+ // xhat = R(iw,A) [0,1]^T = [K/((1+iw)(2+iw)), 1/(2+iw)]
+ const den=(1-w*w)*(1-w*w)+9*w*w;
+ const xre=k*(2-w*w)/den, xim=-3*k*w/den;
+ const ymag=1/Math.sqrt(4+w*w), xmag=Math.hypot(xre,xim), total=Math.hypot(xmag,ymag);
+ $('harmonic-result').innerHTML=`<strong>Steady-state complex amplitude</strong><br>
+ |x̂₁| = ${xmag.toFixed(4)}<br>|x̂₂| = ${ymag.toFixed(4)}<br>
+ ‖x̂‖₂ = ${total.toFixed(4)}<br>
+ The first component is generated by the non-normal coupling K; the second is the directly forced component.`;
+}
+['omega','evo-k'].forEach(id=>$(id).addEventListener('input',updateHarmonic));updateHarmonic();
+const answers={q1:{v:'b',ok:'Correct. The eigenvalues fix the spectrum, but non-normal eigenvector geometry can make the resolvent much larger.',no:'Not quite. The spectrum alone does not determine the resolvent norm for non-normal matrices.'},q2:{v:'b',ok:'Correct. For normal matrices, the resolvent norm is exactly the reciprocal of the distance to the spectrum.',no:'Remember the normal-operator identity: reciprocal distance, not distance itself.'},q3:{v:'a',ok:'Correct. Substitution of a harmonic ansatz turns the differential equation into a linear system involving iωI − A.',no:'Try substituting x(t) = x̂ e^{iωt} into the forced differential equation.'}};
+document.querySelectorAll('[data-check]').forEach(btn=>btn.addEventListener('click',()=>{const q=btn.dataset.check,sel=document.querySelector(`input[name="${q}"]:checked`),out=$(q+'-result');out.hidden=false;out.className='result '+(sel?.value===answers[q].v?'good':'warn');out.textContent=sel?.value===answers[q].v?answers[q].ok:answers[q].no;}));
+})();
+</script>
+</body>
+</html>

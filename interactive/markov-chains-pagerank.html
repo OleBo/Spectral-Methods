@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="An interactive introduction to finite Markov chains, stationary distributions, dangling nodes, Google's PageRank matrix, Perron–Frobenius theory, and the resolvent pole at one.">
+    <title>Markov Chains and PageRank — Interactive Learning Sheet | Resolvent Geometry of Complex Systems</title>
+
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
+
+    <script>
+    window.MathJax = {
+        tex: {
+            inlineMath: [['\\(', '\\)']],
+            displayMath: [['\\[', '\\]']]
+        },
+        options: {
+            skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        },
+        chtml: { scale: 1.0 }
+    };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        :root {
+            --accent: #244b70;
+            --accent-dark: #183650;
+            --soft-blue: #edf3f8;
+            --soft-grey: #f4f5f6;
+            --line: #d8dee5;
+            --muted: #596675;
+            --good: #24633d;
+            --bad: #9b3434;
+            --curve-a: #245c8a;
+            --curve-b: #b36a20;
+        }
+
+        body { line-height: 1.65; }
+        header { padding-bottom: 1.4rem; }
+        header h1 { margin-bottom: .35rem; }
+        header .subtitle { color: var(--muted); margin-top: 0; }
+        main { max-width: 960px; }
+        h2, h3 { color: var(--accent-dark); }
+        h2 { margin-top: 2.2rem; }
+        h3 { margin-top: 1.5rem; }
+        a { color: var(--accent); }
+        .eyebrow {
+            color: var(--muted); text-transform: uppercase; letter-spacing: .08em;
+            font-size: .76rem; font-weight: 700; margin-bottom: .3rem;
+        }
+        .lead { font-size: 1.08rem; }
+        .math-panel {
+            background: var(--soft-grey); border: 1px solid var(--line);
+            border-left: 4px solid var(--accent); border-radius: 6px;
+            padding: 1rem 1.2rem; margin: 1rem 0; overflow-x: auto;
+        }
+        .definition {
+            background: var(--soft-blue); border: 1px solid #d5e1ec;
+            border-radius: 8px; padding: 1rem 1.25rem; margin: 1.2rem 0;
+        }
+        .definition strong { color: var(--accent-dark); }
+        .tabs {
+            display: flex; flex-wrap: wrap; gap: .45rem;
+            border-bottom: 1px solid var(--line); padding-bottom: .75rem;
+            margin: 1.5rem 0 1rem;
+        }
+        .tabs button, .action-button {
+            border: 1px solid #b8c5d1; background: white; color: var(--accent-dark);
+            border-radius: 5px; padding: .48rem .85rem; font: inherit;
+            font-size: .94rem; cursor: pointer;
+        }
+        .tabs button[aria-selected="true"], .action-button.primary {
+            background: var(--accent); border-color: var(--accent); color: white;
+        }
+        .tabs button:focus-visible, .action-button:focus-visible,
+        a:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid #9bbbd8; outline-offset: 2px;
+        }
+        .tab-panel { padding: .2rem 0 .5rem; }
+        .tab-panel[hidden] { display: none; }
+        .interactive-box {
+            border: 1px solid var(--line); border-radius: 8px;
+            padding: 1rem 1.2rem; margin: 1.2rem 0; background: #fff;
+        }
+        .interactive-box h3 { margin-top: 0; }
+        .control-row {
+            display: grid; grid-template-columns: minmax(150px, 1fr) minmax(180px, 2fr) 4.5rem;
+            gap: .8rem; align-items: center; margin: .8rem 0;
+        }
+        .control-row label { margin: 0; font-weight: 650; }
+        .control-row input[type="range"] { width: 100%; margin: 0; }
+        .control-value { font-variant-numeric: tabular-nums; text-align: right; font-weight: 700; }
+        .field-row { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin: .8rem 0; }
+        .field-row label { margin: 0; font-weight: 650; }
+        .field-row select { width: auto; min-width: 190px; margin: 0; }
+        .button-row { display: flex; flex-wrap: wrap; gap: .55rem; margin: .8rem 0; }
+        .result {
+            padding: .8rem 1rem; border-radius: 6px; background: var(--soft-grey);
+            margin-top: .8rem; min-height: 2.6rem;
+        }
+        .result.good { border-left: 4px solid var(--good); }
+        .result.bad { border-left: 4px solid var(--bad); }
+        .small-note { color: var(--muted); font-size: .92rem; }
+        .back-link { font-size: .92rem; }
+        .step-list li { margin: .45rem 0; }
+        .two-col {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        .example-card {
+            border: 1px solid var(--line); border-radius: 7px;
+            padding: .9rem 1rem; background: white;
+        }
+        .example-card h3 { margin-top: .2rem; font-size: 1.08rem; }
+        .tag {
+            display: inline-block; font-size: .76rem; font-weight: 700;
+            letter-spacing: .03em; color: var(--accent-dark);
+            background: var(--soft-blue); border-radius: 3px; padding: .12rem .4rem;
+        }
+        .matrix-wrap { overflow-x: auto; margin: .8rem 0; }
+        table.matrix-table { width: auto; min-width: 420px; margin: 0; font-variant-numeric: tabular-nums; }
+        .matrix-table th, .matrix-table td { text-align: center; padding: .42rem .65rem; }
+        .matrix-table caption { text-align: left; color: var(--muted); font-size: .9rem; margin-bottom: .35rem; }
+        .distribution-grid { display: grid; grid-template-columns: 2rem minmax(100px,1fr) 4.5rem; gap: .5rem .75rem; align-items: center; }
+        .distribution-grid .node-name { font-weight: 750; color: var(--accent-dark); }
+        .bar-track { height: 13px; background: #e8edf2; border-radius: 10px; overflow: hidden; }
+        .bar-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 10px; transition: width .15s ease; }
+        .bar-value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+        .network-figure { border: 1px solid var(--line); border-radius: 8px; padding: .5rem; background: #fff; margin: 1rem 0; }
+        .network-figure svg { display: block; width: 100%; height: auto; }
+        .network-figure figcaption { color: var(--muted); font-size: .9rem; padding: .35rem .5rem .1rem; }
+        .edge { fill: none; stroke: #718096; stroke-width: 3; marker-end: url(#arrowhead); }
+        .node-circle { fill: #edf3f8; stroke: #244b70; stroke-width: 3; }
+        .node-letter { fill: #183650; font-size: 24px; font-weight: 750; text-anchor: middle; dominant-baseline: middle; }
+        .node-prob { fill: #334155; font-size: 16px; font-weight: 650; text-anchor: middle; }
+        .legend { display: flex; flex-wrap: wrap; gap: .9rem; color: var(--muted); font-size: .9rem; }
+        .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+        .legend-line { display: inline-block; width: 23px; border-top: 3px solid #718096; }
+        .legend-dash { display: inline-block; width: 23px; border-top: 3px dashed #b36a20; }
+        .chart-frame { width: 100%; overflow-x: auto; }
+        #convergence-chart { min-width: 540px; width: 100%; height: auto; display: block; }
+        .chart-grid { stroke: #e1e6eb; stroke-width: 1; }
+        .chart-axis { stroke: #64748b; stroke-width: 1.4; }
+        .chart-label { fill: #596675; font-size: 12px; }
+        .chart-actual { fill: none; stroke: var(--curve-a); stroke-width: 3; }
+        .chart-bound { fill: none; stroke: var(--curve-b); stroke-width: 2.5; stroke-dasharray: 7 5; }
+        .chart-legend-line { display: inline-block; width: 25px; border-top: 3px solid var(--curve-a); vertical-align: middle; margin-right: .25rem; }
+        .chart-legend-dash { display: inline-block; width: 25px; border-top: 3px dashed var(--curve-b); vertical-align: middle; margin-right: .25rem; }
+        .footer-note { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1rem; }
+        @media (max-width: 650px) {
+            .two-col { grid-template-columns: 1fr; }
+            .tabs button { flex: 1 1 auto; }
+            .math-panel, .definition { padding: .8rem; }
+            .control-row { grid-template-columns: 1fr 4rem; }
+            .control-row label { grid-column: 1 / -1; }
+            .field-row select { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .bar-fill { transition: none; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .tab-panel { animation: fade-in .16s ease-out; }
+            @keyframes fade-in { from { opacity: .65; } to { opacity: 1; } }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <p class="eyebrow">Interactive learning sheet · Chapter 1 · Miniature III</p>
+    <h1>Markov Chains and PageRank</h1>
+    <p class="subtitle">From transition probabilities to stationary distributions and spectral gaps</p>
+    <p><strong>Resolvent Geometry of Complex Systems</strong> · Companion material</p>
+</header>
+
+<main>
+    <p class="back-link"><a href="../index.html">← Back to the book companion website</a></p>
+
+    <section aria-labelledby="orientation">
+        <p class="lead" id="orientation">
+            A Markov chain describes how probability moves through a network. PageRank
+            turns this idea into a measure of long-run importance: pages receive probability
+            from the pages that link to them, while teleportation prevents the walk from
+            becoming trapped or split into disconnected classes.
+        </p>
+        <div class="definition">
+            <strong>Guiding idea.</strong> A stochastic matrix transports a probability
+            distribution without changing its total mass. A stationary distribution is
+            left unchanged by that transport. PageRank modifies the transition rule so that
+            this stationary distribution is unique and the iteration converges reliably.
+        </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Markov chain and PageRank topics">
+        <button type="button" role="tab" id="tab-transition" aria-controls="panel-transition" aria-selected="true">Transitions</button>
+        <button type="button" role="tab" id="tab-stationary" aria-controls="panel-stationary" aria-selected="false" tabindex="-1">Stationarity</button>
+        <button type="button" role="tab" id="tab-pagerank" aria-controls="panel-pagerank" aria-selected="false" tabindex="-1">PageRank</button>
+        <button type="button" role="tab" id="tab-convergence" aria-controls="panel-convergence" aria-selected="false" tabindex="-1">Convergence</button>
+        <button type="button" role="tab" id="tab-spectral" aria-controls="panel-spectral" aria-selected="false" tabindex="-1">Spectral connection</button>
+    </nav>
+
+    <section id="panel-transition" class="tab-panel" role="tabpanel" aria-labelledby="tab-transition">
+        <h2>1. A transition matrix describes movement through a network</h2>
+        <p>
+            Imagine a visitor who is currently on one of four web pages, labelled
+            A, B, C and D. The directed arrows represent links. From A, the visitor
+            chooses B or C with equal probability; from B, the visitor goes to C;
+            from C, the visitor chooses A or D with equal probability.
+        </p>
+
+        <figure class="network-figure">
+            <svg viewBox="0 0 900 450" role="img" aria-labelledby="network-title network-desc">
+                <title id="network-title">A four-page directed network</title>
+                <desc id="network-desc">Page A links to B and C. Page B links to C. Page C links to A and D. Page D has no outgoing links and is a dangling node.</desc>
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L9,4 L0,8 z" fill="#718096"></path>
+                    </marker>
+                </defs>
+                <path class="edge" d="M 415 93 Q 290 112 196 190"></path>
+                <path class="edge" d="M 450 112 Q 505 208 470 305"></path>
+                <path class="edge" d="M 205 251 Q 292 320 414 341"></path>
+                <path class="edge" d="M 490 303 Q 580 190 482 94"></path>
+                <path class="edge" d="M 490 345 Q 610 328 706 244"></path>
+                <circle class="node-circle" cx="450" cy="70" r="43"></circle>
+                <circle class="node-circle" cx="165" cy="220" r="43"></circle>
+                <circle class="node-circle" cx="450" cy="355" r="43"></circle>
+                <circle class="node-circle" cx="735" cy="220" r="43"></circle>
+                <text class="node-letter" x="450" y="70">A</text>
+                <text class="node-letter" x="165" y="220">B</text>
+                <text class="node-letter" x="450" y="355">C</text>
+                <text class="node-letter" x="735" y="220">D</text>
+                <text x="450" y="135" class="node-prob">2 outgoing links</text>
+                <text x="165" y="285" class="node-prob">1 outgoing link</text>
+                <text x="450" y="420" class="node-prob">2 outgoing links</text>
+                <text x="735" y="285" class="node-prob" fill="#9b5b1d">dangling</text>
+            </svg>
+            <figcaption>Directed links determine transition probabilities. Page D has no outgoing links and is therefore a dangling node.</figcaption>
+        </figure>
+        <div class="legend">
+            <span><i class="legend-line"></i> Existing directed link</span>
+            <span><i class="legend-dash"></i> Dangling-node repair is represented in the matrix, not as an original link</span>
+        </div>
+
+        <h3>Column-stochastic convention</h3>
+        <p>
+            Let \(p^{(k)}\) be a column vector whose entries are the probabilities
+            of being on each page at step \(k\). We use the convention
+            \(P_{ij}=\Pr(X_{k+1}=i\mid X_k=j)\): column \(j\) describes where a
+            visitor moves when currently on page \(j\).
+        </p>
+        <div class="math-panel">
+            \[
+            p^{(k+1)}=Pp^{(k)},\qquad
+            P_{ij}\geq 0,\qquad \mathbf 1^\top P=\mathbf 1^\top.
+            \]
+        </div>
+        <p>
+            Each column sums to one because the probabilities of all possible next
+            pages, conditional on the current page, must add up to one.
+        </p>
+
+        <div class="interactive-box">
+            <h3>Repair the dangling page</h3>
+            <p>
+                Page D has no outgoing links, so its original transition column is zero.
+                That would make the matrix non-stochastic. A standard repair replaces
+                this zero column by a probability vector \(v\), often the uniform one.
+            </p>
+            <div class="field-row">
+                <label for="personalization">Choose the distribution \(v\):</label>
+                <select id="personalization">
+                    <option value="uniform" selected>Uniform: all pages equally</option>
+                    <option value="favorA">Personalized: favour A</option>
+                    <option value="favorD">Personalized: favour D</option>
+                </select>
+            </div>
+            <div id="personalization-vector" class="result" aria-live="polite"></div>
+            <h3>Repaired transition matrix \(P\)</h3>
+            <div class="matrix-wrap" id="matrix-P"></div>
+            <p class="small-note">
+                Rows are destination pages; columns are current pages. The fourth column
+                is the replacement for the dangling page D.
+            </p>
+        </div>
+
+        <div class="definition">
+            <strong>Remember the convention.</strong> With column probability vectors,
+            the matrix is column-stochastic: \(\mathbf 1^\top P=\mathbf 1^\top\).
+            Some texts use row probability vectors and row-stochastic matrices instead.
+            Both conventions are valid, but they should not be mixed.
+        </div>
+    </section>
+
+    <section id="panel-stationary" class="tab-panel" role="tabpanel" aria-labelledby="tab-stationary" hidden>
+        <h2>2. Stationary distributions</h2>
+        <p>
+            A probability distribution is <em>stationary</em> if one transition leaves
+            it unchanged. It describes a balance: probability may continue moving from
+            page to page, but the overall distribution remains the same.
+        </p>
+        <div class="math-panel">
+            \[
+            Pp^*=p^*,\qquad p_i^*\geq 0,\qquad
+            \mathbf 1^\top p^*=1.
+            \]
+        </div>
+        <p>
+            Start with all probability mass on page A. Each step applies the transition
+            matrix to the entire distribution. This is the evolution of a population of
+            many visitors, or equivalently the distribution of one visitor across possible
+            locations—not the path of one particular visitor.
+        </p>
+
+        <div class="interactive-box">
+            <h3>Follow the probability distribution</h3>
+            <p class="small-note">Initial condition: \(p^{(0)}=(1,0,0,0)^\top\). The transition matrix includes the selected dangling-node repair.</p>
+            <div class="button-row">
+                <button type="button" class="action-button primary" id="link-step">One transition</button>
+                <button type="button" class="action-button" id="link-run">Run 10 transitions</button>
+                <button type="button" class="action-button" id="link-reset">Reset</button>
+            </div>
+            <p id="link-step-count" aria-live="polite"><strong>Step 0</strong></p>
+            <div id="link-distribution" class="distribution-grid" aria-live="polite"></div>
+            <div id="link-stationary" class="result"></div>
+            <div id="link-error" class="small-note"></div>
+        </div>
+
+        <h3>What should you observe?</h3>
+        <ul>
+            <li>The entries of \(p^{(k)}\) remain nonnegative.</li>
+            <li>The entries always sum to one: probability is conserved.</li>
+            <li>As the iteration settles, the distribution approaches a stationary state for this repaired network.</li>
+        </ul>
+        <p class="small-note">
+            <strong>Why does this particular example settle?</strong> Every available \(v\) has
+            strictly positive entries. Thus D can move to every page, every page can reach D,
+            and D has a self-loop with probability \(v_D&gt;0\). The repaired chain is
+            irreducible and aperiodic, so it has a unique stationary distribution and the
+            distribution iteration converges.
+        </p>
+        <div class="interactive-box">
+            <h3>Check your understanding</h3>
+            <p>What does the equation \(Pp^*=p^*\) mean?</p>
+            <button type="button" class="action-button reveal-button" data-target="stationary-answer" aria-expanded="false">Reveal answer</button>
+            <div id="stationary-answer" class="result" hidden>
+                The distribution is unchanged by one transition. It is an equilibrium distribution of probability, not a claim that individual visitors stop moving.
+            </div>
+        </div>
+    </section>
+
+    <section id="panel-pagerank" class="tab-panel" role="tabpanel" aria-labelledby="tab-pagerank" hidden>
+        <h2>3. PageRank: adding teleportation</h2>
+        <p>
+            Link-following alone can be problematic. A visitor may encounter a page with
+            no outgoing links, or the network may contain regions that are difficult or
+            impossible to leave. PageRank adds a second possibility at every step:
+            with probability \(\alpha\), follow the link-transition matrix; with
+            probability \(1-\alpha\), jump to a page drawn from the personalization
+            distribution \(v\).
+        </p>
+        <div class="math-panel">
+            \[
+            G_\alpha=\alpha P+(1-\alpha)v\mathbf 1^\top,
+            \qquad 0<\alpha<1.
+            \]
+        </div>
+        <p>
+            The matrix \(v\mathbf 1^\top\) has the same column \(v\) repeated in
+            every position. Teleportation is therefore possible from every page, not
+            just from dangling nodes. The same vector \(v\) also supplies the repaired
+            column for page D.
+        </p>
+
+        <div class="interactive-box">
+            <h3>Adjust the damping factor</h3>
+            <div class="control-row">
+                <label for="alpha-slider">Link-following probability \(\alpha\)</label>
+                <input id="alpha-slider" type="range" min="0.50" max="0.99" step="0.01" value="0.85">
+                <output id="alpha-value" class="control-value" for="alpha-slider">0.85</output>
+            </div>
+            <p class="small-note">
+                A larger \(\alpha\) means following links more often and teleporting less
+                often. A smaller \(\alpha\) gives teleportation more influence.
+            </p>
+            <h3>Google matrix \(G_\alpha\)</h3>
+            <div class="matrix-wrap" id="matrix-G"></div>
+            <p class="small-note">Every entry is positive because \(v_i&gt;0\) and \(1-\alpha&gt;0\).</p>
+        </div>
+
+        <div class="interactive-box">
+            <h3>Compute the PageRank distribution</h3>
+            <p>
+                Begin again with all probability on page A and iterate
+                \(p^{(k+1)}=G_\alpha p^{(k)}\). The limiting distribution is the
+                PageRank vector for this network and the selected parameters.
+            </p>
+            <div class="button-row">
+                <button type="button" class="action-button primary" id="google-step">One Google step</button>
+                <button type="button" class="action-button" id="google-run">Run 40 steps</button>
+                <button type="button" class="action-button" id="google-reset">Reset</button>
+            </div>
+            <p id="google-step-count" aria-live="polite"><strong>Iteration 0</strong></p>
+            <div id="google-current" class="distribution-grid" aria-live="polite"></div>
+            <div id="google-scores" class="result"></div>
+            <p id="google-error" class="small-note"></p>
+        </div>
+
+        <div class="definition">
+            <strong>Interpretation.</strong> PageRank is the stationary probability of the
+            Google random walk. A page has a high score when the long-run walk spends a
+            relatively large fraction of its time there. The score depends on the network,
+            the damping factor and the personalization vector.
+        </div>
+    </section>
+
+    <section id="panel-convergence" class="tab-panel" role="tabpanel" aria-labelledby="tab-convergence" hidden>
+        <h2>4. Why does the PageRank iteration converge?</h2>
+        <p>
+            Because every component of \(v\) is positive, the Google matrix is strictly
+            positive. The Perron–Frobenius theorem then gives a unique positive stationary
+            distribution. Moreover, the non-stationary modes are uniformly damped by
+            the factor \(\alpha\).
+        </p>
+        <div class="math-panel">
+            \[
+            \left\|G_\alpha^k p^{(0)}-p^*\right\|_1
+            \leq \alpha^k\left\|p^{(0)}-p^*\right\|_1.
+            \]
+        </div>
+        <p>
+            The bound says that the error is reduced by at least the geometric factor
+            \(\alpha\) at each step. It is a guaranteed upper bound; the actual error
+            may decay faster.
+        </p>
+
+        <div class="interactive-box">
+            <h3>Compare the observed error with the theoretical bound</h3>
+            <p class="small-note">
+                The plot uses a logarithmic vertical scale. It is based on the current
+                PageRank experiment in the previous tab; change \(\alpha\) or \(v\),
+                then run the iteration to refresh it.
+            </p>
+            <div class="button-row">
+                <button type="button" class="action-button primary" id="chart-run">Run 80 PageRank steps</button>
+                <button type="button" class="action-button" id="chart-reset">Reset PageRank iteration</button>
+            </div>
+            <div class="chart-frame">
+                <svg id="convergence-chart" viewBox="0 0 760 310" role="img" aria-labelledby="chart-title chart-desc">
+                    <title id="chart-title">PageRank error and contraction bound</title>
+                    <desc id="chart-desc">Logarithmic plot of the actual one-norm error and the theoretical geometric upper bound.</desc>
+                    <g id="chart-grid-lines"></g>
+                    <line class="chart-axis" x1="58" y1="250" x2="720" y2="250"></line>
+                    <line class="chart-axis" x1="58" y1="24" x2="58" y2="250"></line>
+                    <polyline id="chart-bound-line" class="chart-bound" points=""></polyline>
+                    <polyline id="chart-actual-line" class="chart-actual" points=""></polyline>
+                    <text class="chart-label" x="390" y="294" text-anchor="middle">Iteration k</text>
+                    <text class="chart-label" x="15" y="145" text-anchor="middle" transform="rotate(-90 15 145)">One-norm error (log scale)</text>
+                </svg>
+            </div>
+            <div class="legend">
+                <span><i class="chart-legend-line"></i> Actual error</span>
+                <span><i class="chart-legend-dash"></i> Bound \(\alpha^k\|p^{(0)}-p^*\|_1\)</span>
+            </div>
+            <div id="chart-status" class="result" aria-live="polite"></div>
+        </div>
+
+        <div class="interactive-box">
+            <h3>Why does the contraction estimate hold?</h3>
+            <p>
+                Let \(x=p-p^*\). Since both distributions sum to one,
+                \(\mathbf 1^\top x=0\). Therefore the teleportation term vanishes:
+            </p>
+            <div class="math-panel">
+                \[
+                G_\alpha x
+                =\alpha Px+(1-\alpha)v\mathbf 1^\top x
+                =\alpha Px.
+                \]
+            </div>
+            <p>
+                A column-stochastic matrix has induced \(\ell^1\)-norm one,
+                \(\|P\|_1=1\). Hence
+            </p>
+            <div class="math-panel">
+                \[
+                \|G_\alpha x\|_1
+                =\alpha\|Px\|_1
+                \leq\alpha\|x\|_1.
+                \]
+            </div>
+            <button type="button" class="action-button reveal-button" data-target="contraction-detail" aria-expanded="false">Show the norm inequality in detail</button>
+            <div id="contraction-detail" class="result" hidden>
+                For any vector \(x\), nonnegativity and the unit column sums give
+                \(\|Px\|_1=\sum_i|\sum_jP_{ij}x_j|\leq
+                \sum_{i,j}P_{ij}|x_j|=\sum_j|x_j|\sum_iP_{ij}=\|x\|_1\).
+                Applying this to the zero-sum difference between two probability vectors
+                proves the one-step contraction and, by iteration, the displayed bound.
+            </div>
+        </div>
+    </section>
+
+    <section id="panel-spectral" class="tab-panel" role="tabpanel" aria-labelledby="tab-spectral" hidden>
+        <h2>5. The spectral and resolvent viewpoint</h2>
+        <p>
+            The stationary distribution is an eigenvector of the Google matrix:
+            \(G_\alpha p^*=p^*\). Since \(G_\alpha\) is strictly positive and
+            column-stochastic, the Perron–Frobenius theorem gives:
+        </p>
+        <ul>
+            <li>The eigenvalue \(1\) is simple and has a strictly positive right eigenvector \(p^*\).</li>
+            <li>Every other eigenvalue satisfies \(|\lambda|\leq\alpha\).</li>
+            <li>The spectral gap in modulus is at least \(1-\alpha\).</li>
+        </ul>
+        <div class="math-panel">
+            \[
+            \sigma(G_\alpha)\subseteq
+            \{1\}\cup\{z\in\mathbb C:|z|\leq\alpha\}.
+            \]
+        </div>
+        <button type="button" class="action-button reveal-button" data-target="pf-proof" aria-expanded="false">Reveal the eigenvalue bound</button>
+        <div id="pf-proof" class="result" hidden>
+            Let \(G_\alpha q=\lambda q\) with \(\lambda\ne1\). Since
+            \(\mathbf 1^\top G_\alpha=\mathbf 1^\top\), left multiplication by
+            \(\mathbf 1^\top\) gives \(\mathbf 1^\top q=0\). Thus
+            \(G_\alpha q=\alpha Pq\), and
+            \[
+            |\lambda|\,\|q\|_1
+            =\alpha\|Pq\|_1
+            \leq\alpha\|q\|_1.
+            \]
+            Therefore \(|\lambda|\leq\alpha\). The strict positivity of
+            \(G_\alpha\), together with Perron–Frobenius theory, ensures that
+            the eigenvalue \(1\) is simple and the stationary vector is unique.
+        </div>
+
+        <h3>The resolvent sees the stationary mode as a pole</h3>
+        <p>
+            For \(z\) outside the spectrum, define the resolvent
+        </p>
+        <div class="math-panel">
+            \[
+            R(z,G_\alpha)=(zI-G_\alpha)^{-1}.
+            \]
+        </div>
+        <p>
+            The eigenvalue \(1\) is simple. Its spectral projection is
+            \(p^*\mathbf 1^\top\), because \(\mathbf 1^\top p^*=1\). Consequently,
+            near \(z=1\),
+        </p>
+        <div class="math-panel">
+            \[
+            R(z,G_\alpha)
+            =\frac{p^*\mathbf 1^\top}{z-1}+H(z),
+            \]
+        </div>
+        <p>
+            where \(H(z)\) is analytic near \(1\). The pole records the stationary
+            mode; the remaining spectrum lies in the disk of radius \(\alpha\) and
+            controls the decaying part of the dynamics.
+        </p>
+        <div class="definition">
+            <strong>The connection.</strong> The Markov iteration, the spectrum and the
+            resolvent describe the same structure from three viewpoints:
+            \(G_\alpha^k\) describes evolution, the eigenvalue \(1\) identifies the
+            stationary state, and the resolvent's pole at \(z=1\) isolates that state.
+        </div>
+
+        <div class="interactive-box">
+            <h3>Check your understanding</h3>
+            <p>For a strictly positive Google matrix, what can be said about its eigenvalue at one?</p>
+            <button type="button" class="action-button reveal-button" data-target="pf-answer" aria-expanded="false">Reveal answer</button>
+            <div id="pf-answer" class="result" hidden>
+                It is a simple eigenvalue. Its right eigenvector can be normalized to the unique positive stationary probability vector \(p^*\).
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Quick recap</h2>
+        <ul>
+            <li>A column-stochastic matrix transports probability distributions while preserving total mass.</li>
+            <li>A stationary distribution satisfies \(Pp^*=p^*\).</li>
+            <li>A dangling-node column can be replaced by a probability vector \(v\).</li>
+            <li>The Google matrix adds teleportation: \(G_\alpha=\alpha P+(1-\alpha)v\mathbf 1^\top\).</li>
+            <li>Strict positivity gives a unique stationary distribution; all other eigenvalues lie in the disk \(|z|\leq\alpha\).</li>
+            <li>The resolvent has a simple pole at \(z=1\), whose residue is the projection onto the stationary mode.</li>
+        </ul>
+    </section>
+
+    <section class="footer-note">
+        <p class="small-note">
+            Companion material for <em>Resolvent Geometry of Complex Systems</em>.
+            Mathematical notation is rendered with MathJax. The simulations and plots
+            are computed locally in your browser; no data is sent to a server.
+        </p>
+        <p><a href="../index.html">← Return to the book companion website</a></p>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 Olaf Bochmann · <a href="https://github.com/OleBo/Spectral-Methods">GitHub repository</a></p>
+</footer>
+
+<script>
+(function () {
+    "use strict";
+
+    const names = ["A", "B", "C", "D"];
+    const initial = [1, 0, 0, 0];
+    const vChoices = {
+        uniform: [0.25, 0.25, 0.25, 0.25],
+        favorA: [0.55, 0.15, 0.15, 0.15],
+        favorD: [0.15, 0.15, 0.15, 0.55]
+    };
+    const vLabels = {
+        uniform: "Uniform",
+        favorA: "Personalized: favour A",
+        favorD: "Personalized: favour D"
+    };
+
+    let vKey = "uniform";
+    let alpha = 0.85;
+    let pLink = initial.slice();
+    let linkSteps = 0;
+    let pGoogle = initial.slice();
+    let googleSteps = 0;
+    let googleHistory = [];
+    let pLinkStar = [];
+    let pGoogleStar = [];
+    let P = [];
+    let G = [];
+
+    const $ = (id) => document.getElementById(id);
+    const sum = (x) => x.reduce((a, b) => a + b, 0);
+    const norm1 = (x) => x.reduce((a, b) => a + Math.abs(b), 0);
+
+    function makeP(v) {
+        // Columns: A -> (B,C), B -> C, C -> (A,D), D -> v (dangling repair).
+        return [
+            [0,   0, 0.5, v[0]],
+            [0.5, 0, 0,   v[1]],
+            [0.5, 1, 0,   v[2]],
+            [0,   0, 0.5, v[3]]
+        ];
+    }
+
+    function makeG(Pmat, a, v) {
+        return Pmat.map((row, i) => row.map((entry) => a * entry + (1 - a) * v[i]));
+    }
+
+    function multiply(M, p) {
+        return M.map((row) => row.reduce((acc, value, j) => acc + value * p[j], 0));
+    }
+
+    function stationary(M) {
+        let p = [0.25, 0.25, 0.25, 0.25];
+        for (let k = 0; k < 50000; k++) {
+            const next = multiply(M, p);
+            const difference = norm1(next.map((value, i) => value - p[i]));
+            p = next;
+            if (difference < 1e-14) break;
+        }
+        return p;
+    }
+
+    function fmt(value, digits = 3) {
+        const rounded = Number(value.toFixed(digits));
+        return rounded.toString();
+    }
+
+    function fmtPct(value) { return (100 * value).toFixed(2) + "%"; }
+
+    function renderMatrix(targetId, M, caption) {
+        let html = '<table class="matrix-table"><caption>' + caption + '</caption><thead><tr><th scope="col">To ↓ / From →</th>';
+        names.forEach((name) => { html += '<th scope="col">' + name + '</th>'; });
+        html += '</tr></thead><tbody>';
+        M.forEach((row, i) => {
+            html += '<tr><th scope="row">' + names[i] + '</th>';
+            row.forEach((value) => { html += '<td>' + fmt(value, 3) + '</td>'; });
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+        $(targetId).innerHTML = html;
+    }
+
+    function renderDistribution(targetId, p) {
+        let html = '';
+        p.forEach((value, i) => {
+            html += '<span class="node-name">' + names[i] + '</span>';
+            html += '<span class="bar-track" aria-label="Page ' + names[i] + ': ' + fmtPct(value) + '"><span class="bar-fill" style="display:block;width:' + Math.max(0, Math.min(100, 100 * value)) + '%"></span></span>';
+            html += '<span class="bar-value">' + fmtPct(value) + '</span>';
+        });
+        $(targetId).innerHTML = html;
+    }
+
+    function renderPersonalization() {
+        const v = vChoices[vKey];
+        $("personalization-vector").innerHTML = '<strong>' + vLabels[vKey] + ':</strong> \\(v=(' + v.map((x) => fmt(x, 2)).join(",\\; ") + ')^\\top\\). This vector replaces the empty D-column and determines the teleportation destinations.';
+        if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([$("personalization-vector")]);
+    }
+
+    function resetLinkExperiment() {
+        pLink = initial.slice();
+        linkSteps = 0;
+        renderLinkExperiment();
+    }
+
+    function renderLinkExperiment() {
+        const error = norm1(pLink.map((value, i) => value - pLinkStar[i]));
+        $("link-step-count").innerHTML = '<strong>Step ' + linkSteps + '</strong>';
+        renderDistribution("link-distribution", pLink);
+        $("link-stationary").innerHTML = '<strong>Stationary distribution for this repaired link walk:</strong> ' + pLinkStar.map((x, i) => names[i] + ': ' + fmtPct(x)).join(' · ');
+        $("link-error").textContent = 'Current distance to stationarity: ' + error.toExponential(3) + ' (one-norm).';
+    }
+
+    function advanceLink(count) {
+        for (let k = 0; k < count; k++) {
+            pLink = multiply(P, pLink);
+            linkSteps++;
+        }
+        renderLinkExperiment();
+    }
+
+    function resetGoogleExperiment() {
+        pGoogle = initial.slice();
+        googleSteps = 0;
+        googleHistory = [norm1(pGoogle.map((value, i) => value - pGoogleStar[i]))];
+        renderGoogleExperiment();
+        renderConvergenceChart();
+    }
+
+    function renderGoogleExperiment() {
+        const error = norm1(pGoogle.map((value, i) => value - pGoogleStar[i]));
+        $("google-step-count").innerHTML = '<strong>Iteration ' + googleSteps + '</strong>';
+        renderDistribution("google-current", pGoogle);
+        $("google-scores").innerHTML = '<strong>PageRank stationary scores:</strong> ' + pGoogleStar.map((x, i) => names[i] + ': ' + fmtPct(x)).join(' · ');
+        $("google-error").textContent = 'Current distance to the PageRank vector: ' + error.toExponential(3) + ' (one-norm).';
+    }
+
+    function advanceGoogle(count) {
+        for (let k = 0; k < count; k++) {
+            pGoogle = multiply(G, pGoogle);
+            googleSteps++;
+            googleHistory.push(norm1(pGoogle.map((value, i) => value - pGoogleStar[i])));
+        }
+        renderGoogleExperiment();
+        renderConvergenceChart();
+    }
+
+    function updateChartGrid() {
+        const group = $("chart-grid-lines");
+        const x0 = 58, x1 = 720, y0 = 24, y1 = 250;
+        const yMax = 0.5, yMin = -14;
+        let html = '';
+        [0, 20, 40, 60, 80].forEach((tick) => {
+            const x = x0 + (tick / 80) * (x1 - x0);
+            html += '<line class="chart-grid" x1="' + x + '" y1="' + y0 + '" x2="' + x + '" y2="' + y1 + '"></line>';
+            html += '<text class="chart-label" x="' + x + '" y="270" text-anchor="middle">' + tick + '</text>';
+        });
+        [0, -3, -6, -9, -12].forEach((tick) => {
+            const y = y0 + ((yMax - tick) / (yMax - yMin)) * (y1 - y0);
+            html += '<line class="chart-grid" x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '"></line>';
+            html += '<text class="chart-label" x="50" y="' + (y + 4) + '" text-anchor="end">10' + (tick === 0 ? '⁰' : '⁻' + Math.abs(tick)) + '</text>';
+        });
+        group.innerHTML = html;
+    }
+
+    function chartPoint(k, value) {
+        const x0 = 58, x1 = 720, y0 = 24, y1 = 250;
+        const yMax = 0.5, yMin = -14;
+        const safe = Math.max(1e-14, value);
+        const log = Math.max(yMin, Math.min(yMax, Math.log10(safe)));
+        const x = x0 + (k / 80) * (x1 - x0);
+        const y = y0 + ((yMax - log) / (yMax - yMin)) * (y1 - y0);
+        return x.toFixed(1) + ',' + y.toFixed(1);
+    }
+
+    function renderConvergenceChart() {
+        const start = googleHistory.length ? googleHistory[0] : norm1(initial.map((value, i) => value - pGoogleStar[i]));
+        const actualPoints = googleHistory.map((value, k) => chartPoint(k, value));
+        const boundPoints = googleHistory.map((value, k) => chartPoint(k, start * Math.pow(alpha, k)));
+        $("chart-actual-line").setAttribute("points", actualPoints.join(" "));
+        $("chart-bound-line").setAttribute("points", boundPoints.join(" "));
+        const currentError = googleHistory[googleHistory.length - 1] || 0;
+        $("chart-status").textContent = 'Displayed iterations: ' + (googleHistory.length - 1) + '. Current error: ' + currentError.toExponential(3) + '. The dashed curve is the guaranteed upper bound.';
+    }
+
+    function rebuildModel(resetExperiments) {
+        const v = vChoices[vKey];
+        P = makeP(v);
+        G = makeG(P, alpha, v);
+        pLinkStar = stationary(P);
+        pGoogleStar = stationary(G);
+        renderPersonalization();
+        renderMatrix("matrix-P", P, 'P · Repaired, column-stochastic transition matrix');
+        renderMatrix("matrix-G", G, 'Gα · Strictly positive Google matrix');
+        if (resetExperiments) {
+            resetLinkExperiment();
+            resetGoogleExperiment();
+        } else {
+            renderLinkExperiment();
+            renderGoogleExperiment();
+            renderConvergenceChart();
+        }
+    }
+
+    // Accessible tabs with arrow-key navigation.
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+    function activateTab(tab, moveFocus) {
+        tabs.forEach((item) => {
+            const selected = item === tab;
+            item.setAttribute('aria-selected', String(selected));
+            item.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach((panel) => { panel.hidden = panel.id !== tab.getAttribute('aria-controls'); });
+        if (moveFocus) tab.focus();
+        if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise();
+    }
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab, false));
+        tab.addEventListener('keydown', (event) => {
+            let nextIndex = index;
+            if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+            else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+            else if (event.key === 'Home') nextIndex = 0;
+            else if (event.key === 'End') nextIndex = tabs.length - 1;
+            else return;
+            event.preventDefault();
+            activateTab(tabs[nextIndex], true);
+        });
+    });
+
+    // Revealable explanations.
+    document.querySelectorAll('.reveal-button').forEach((button) => {
+        button.addEventListener('click', () => {
+            const panel = $(button.dataset.target);
+            const opening = panel.hidden;
+            panel.hidden = !opening;
+            button.setAttribute('aria-expanded', String(opening));
+            button.textContent = opening ? 'Hide explanation' : 'Reveal answer';
+            if (opening && window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([panel]);
+        });
+    });
+
+    // User controls.
+    $("personalization").addEventListener("change", (event) => {
+        vKey = event.target.value;
+        rebuildModel(true);
+    });
+    $("alpha-slider").addEventListener("input", (event) => {
+        alpha = Number(event.target.value);
+        $("alpha-value").textContent = alpha.toFixed(2);
+        rebuildModel(true);
+    });
+    $("link-step").addEventListener("click", () => advanceLink(1));
+    $("link-run").addEventListener("click", () => advanceLink(10));
+    $("link-reset").addEventListener("click", resetLinkExperiment);
+    $("google-step").addEventListener("click", () => advanceGoogle(1));
+    $("google-run").addEventListener("click", () => advanceGoogle(40));
+    $("google-reset").addEventListener("click", resetGoogleExperiment);
+    $("chart-run").addEventListener("click", () => advanceGoogle(Math.max(0, 80 - googleSteps)));
+    $("chart-reset").addEventListener("click", resetGoogleExperiment);
+
+    updateChartGrid();
+    rebuildModel(true);
+})();
+</script>
+</body>
+</html>
